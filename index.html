@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="am">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>One Habesha Coin (HBC)</title>
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+
+  <div class="app-container">
+    <!-- VPN Warning Banner -->
+    <div id="vpnBanner" class="vpn-banner">
+      ⚠️ <strong>ማስጠንቀቂያ (VPN ተገኝቷል)፦</strong> በዚህ ፕላትፎርም ላይ VPN መጠቀም በጥብቅ የተከለከለ ነው። እባክዎ ሽልማት ለመሰብሰብ VPN ያጥፉ!
+    </div>
+
+    <!-- Header -->
+    <header>
+      <div class="logo">🪙 One Habesha Coin</div>
+      <div class="rate-badge">1 HBC = 3 ብር</div>
+    </header>
+
+    <!-- ================= HOME TAB ================= -->
+    <main id="tab-home" class="tab-page active">
+      <!-- Balance Card -->
+      <section class="balance-card">
+        <div class="balance-label">ጠቅላላ ቀሪ ሂሳብ (Balance)</div>
+        <div class="balance-amount"><span id="hbcBalance">0.0</span> HBC</div>
+        <div class="balance-etb">≈ <span id="etbBalance">0.00</span> የኢትዮጵያ ብር</div>
+
+        <div class="progress-wrap">
+          <div id="progressBar" class="progress-bar"></div>
+        </div>
+        <div class="progress-text">
+          <span>ዝቅተኛ ማውጫ: 50 HBC</span>
+          <span id="progressPercent">0%</span>
+        </div>
+      </section>
+
+      <!-- Daily Check-in -->
+      <section class="card">
+        <div class="card-title">
+          <span>📅 ዕለታዊ ጉርሻ (Daily Check-in)</span>
+          <span class="highlight-gold">+0.5 HBC</span>
+        </div>
+        <button id="dailyBtn" type="button" class="btn btn-primary">የዛሬውን 0.5 HBC ውሰድ</button>
+      </section>
+
+      <!-- Invite Section -->
+      <section class="card">
+        <div class="card-title">
+          <span>👥 ጓደኞችን ይጋብዙ (Invite)</span>
+          <span class="highlight-green">+1.0 HBC / ሰው</span>
+        </div>
+        <p class="muted-text">
+          ለእያንዳንዱ በሊንክዎ ለሚመዘገብ ሰው <strong>1 ሀበሻ ኮይን (3 ብር)</strong> ያገኛሉ።
+        </p>
+        <div class="invite-box">
+          <input type="text" id="inviteLink" class="invite-input" readonly />
+          <button id="copyInviteBtn" type="button" class="btn btn-gold copy-btn">ኮፒ</button>
+        </div>
+      </section>
+
+      <!-- Withdraw Section -->
+      <section class="card">
+        <div class="card-title">💸 ገንዘብ ማውጫ (Withdraw)</div>
+        <button id="withdrawBtn" type="button" class="btn btn-gold">ገንዘብ አውጣ (Withdraw)</button>
+
+        <!-- Step 2 Criteria Box (Only appears AFTER reaching 50 HBC) -->
+        <div id="criteriaBox" class="criteria-box">
+          🔒 <strong>የማውጫ መስፈርት (Criteria)፦</strong><br/>
+          50 ሀበሻ ኮይን በተሳካ ሁኔታ ሞልተዋል! ነገር ግን ገንዘቡን ወደ ቴሌብር/ባንክ ለማውጣት <strong>20 ሰው ኢንቫይት ማድረግ</strong> አለብዎት።<br/><br/>
+          📊 የእርስዎ ግብዣ፦ <strong><span id="inviteCountDisplay">0</span> / 20 ሰው</strong>
+        </div>
+
+        <!-- Actual Withdraw Form (Unlocks at 50 HBC + 20 Invites) -->
+        <div id="withdrawForm" class="withdraw-form">
+          <select id="payMethod" class="form-input">
+            <option value="Telebirr">ቴሌብር (Telebirr)</option>
+            <option value="CBE">የኢትዮጵያ ንግድ ባንክ (CBE)</option>
+          </select>
+          <input type="text" id="payAccount" class="form-input" placeholder="ስልክ ቁጥር ወይም የባንክ አካውንት ያስገቡ" />
+          <button id="submitWithdrawBtn" type="button" class="btn btn-primary">የክፍያ ጥያቄ ላክ (<span id="withdrawEtbText">0</span> ብር)</button>
+        </div>
+      </section>
+
+      <!-- Developer Test Panel (Remove before final launch) -->
+      <div class="test-controls">
+        <strong>🛠️ የሙከራ መቆጣጠሪያ (ለአንተ ብቻ - ለመሞከር)፦</strong>
+        <div class="test-buttons">
+          <button id="addTestCoinsBtn" type="button">+10 HBC ጨምር</button>
+          <button id="simulateInviteBtn" type="button">+1 ሰው ተጋብዟል</button>
+          <button id="resetAllBtn" type="button" class="reset-btn">ሁሉንም አጽዳ (Reset)</button>
+        </div>
+      </div>
+    </main>
+
+    <!-- ================= TASK TAB ================= -->
+    <section id="tab-task" class="tab-page">
+      <div class="card">
+        <div class="card-title">🎯 የቴሌግራም ቻናል ታስኮች (2 Channels)</div>
+
+        <!-- Channel Task 1 -->
+        <div class="task-item">
+          <div class="task-info">
+            <h4>1. ቻናሉን ጆይን ያድርጉ</h4>
+            <span>+1.0 HBC (3 ብር)</span>
+          </div>
+          <button id="tgTask1Btn" type="button" class="btn btn-outline task-btn">ጆይን በል</button>
+        </div>
+
+        <!-- Channel Task 2 -->
+        <div class="task-item">
+          <div class="task-info">
+            <h4>2. ቻናሉን ጆይን ያድርጉ</h4>
+            <span>+1.0 HBC (3 ብር)</span>
+          </div>
+          <button id="tgTask2Btn" type="button" class="btn btn-outline task-btn">ጆይን በል</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">📺 የማስታወቂያ ታስክ (Ads)</div>
+        <div class="task-item">
+          <div class="task-info">
+            <h4>ማስታወቂያ ይመልከቱ (10 ሰከንድ)</h4>
+            <span>+0.1 HBC (0.30 ብር)</span>
+          </div>
+          <button id="adTaskBtn" type="button" class="btn btn-outline task-btn">ማስታወቂያ እይ</button>
+        </div>
+
+        <!-- Optional Ad Network Banner Slot -->
+        <div id="adBannerSlot" class="ad-slot-box">
+          📢 የማስታወቂያ ቦታ (Adsterra / Monetag ሊንክ ወይም ስክሪፕት እዚህ ይገባል)
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= PROFILE TAB ================= -->
+    <section id="tab-profile" class="tab-page">
+      <div class="card">
+        <div class="card-title">👤 ፕሮፋይል (Profile)</div>
+        <div class="profile-row">
+          <span>የተጠቃሚ መለያ ቁጥር (User ID):</span>
+          <strong id="profileUserId">-</strong>
+        </div>
+        <div class="profile-row">
+          <span>ጠቅላላ HBC:</span>
+          <strong id="profileHbc">0.0 HBC</strong>
+        </div>
+        <div class="profile-row">
+          <span>ግምታዊ ዋጋ (ETB):</span>
+          <strong id="profileEtb">0.00 ብር</strong>
+        </div>
+        <div class="profile-row">
+          <span>የተጋበዙ ሰዎች ቁጥር:</span>
+          <strong><span id="profileInvites">0</span> / 20</strong>
+        </div>
+        <div class="profile-row">
+          <span>የተጠናቀቁ ቻናሎች:</span>
+          <strong id="profileTgDone">0 / 2</strong>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Bottom Navigation Menu -->
+  <nav class="bottom-nav">
+    <button id="navHomeBtn" type="button" class="nav-btn active">
+      <span>🏠</span>
+      <span>Home</span>
+    </button>
+    <button id="navTaskBtn" type="button" class="nav-btn">
+      <span>🎯</span>
+      <span>Task</span>
+    </button>
+    <button id="navProfileBtn" type="button" class="nav-btn">
+      <span>👤</span>
+      <span></span></span>Profile</span>
+    </button>
+  </nav>
+
+  <div id="toast" class="toast"></div>
+
+  <script src="./script.js"></script>
+</body>
+</html>
