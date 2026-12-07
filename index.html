@@ -82,6 +82,9 @@
           <input type="text" id="payAccount" class="form-input" placeholder="ስልክ ቁጥር ወይም የባንክ አካውንት ያስገቡ" />
           <button id="submitWithdrawBtn" type="button" class="btn btn-primary">የክፍያ ጥያቄ ላክ (<span id="withdrawEtbText">0</span> ብር)</button>
         </div>
+
+        <!-- User Withdraw Status Box -->
+        <div id="userWithdrawStatusBox" class="user-status-box"></div>
       </section>
     </main>
 
@@ -93,7 +96,7 @@
         <!-- Channel Task 1 -->
         <div class="task-item">
           <div class="task-info">
-            <h4>1. @MAKEMONEYETB ጆይን ያድርጉ</h4>
+            <h4>1. ቻናሉን ጆይን ያድርጉ HBC ይውሰዱ</h4>
             <span>+1.0 HBC (3 ብር)</span>
           </div>
           <button id="tgTask1Btn" type="button" class="btn btn-outline task-btn">ጆይን በል</button>
@@ -102,7 +105,7 @@
         <!-- Channel Task 2 -->
         <div class="task-item">
           <div class="task-info">
-            <h4>2. @HABESHA_COIN_REWARD ጆይን ያድርጉ</h4>
+            <h4>2. ቻናሉን ጆይን ያድርጉ HBC ይውሰዱ</h4>
             <span>+1.0 HBC (3 ብር)</span>
           </div>
           <button id="tgTask2Btn" type="button" class="btn btn-outline task-btn">ጆይን በል</button>
@@ -126,13 +129,13 @@
       </div>
     </section>
 
-    <!-- ================= PROFILE & OWNER TAB ================= -->
+    <!-- ================= PROFILE & SECRET OWNER TAB ================= -->
     <section id="tab-profile" class="tab-page">
       <div class="card">
         <div class="card-title">👤 ፕሮፋይል (Profile)</div>
         <div class="profile-row">
           <span>የተጠቃሚ መታወቂያ (User ID):</span>
-          <strong id="profileUserId">-</strong>
+          <strong id="profileUserId" class="secret-id-trigger">-</strong>
         </div>
         <div class="profile-row">
           <span>ጠቅላላ HBC:</span>
@@ -152,9 +155,10 @@
         </div>
       </div>
 
-      <!-- Owner Access Card -->
-      <div class="card">
-        <div class="card-title">🛡️ የባለቤት መግቢያ (Owner Access)</div>
+      <!-- Hidden Owner Gate (Revealed only after 5 taps on User ID) -->
+      <div id="ownerGateCard" class="card owner-gate-card">
+        <div class="card-title">🛡️ የባለቤት መግቢያ (Owner Gate)</div>
+
         <div id="ownerLoginBox" class="owner-login-box">
           <input type="password" id="ownerPinInput" class="form-input" placeholder="የOwner PIN ኮድ ያስገቡ" />
           <button id="ownerLoginBtn" type="button" class="btn btn-gold">እንደ Owner ግባ</button>
@@ -176,15 +180,15 @@
   <nav class="bottom-nav">
     <button id="navHomeBtn" type="button" class="nav-btn active">
       <span>🏠</span>
-      <span>ሆም</span>
+      <span>Home</span>
     </button>
     <button id="navTaskBtn" type="button" class="nav-btn">
       <span>🎯</span>
-      <span>ታስክ</span>
+      <span>Task</span>
     </button>
     <button id="navProfileBtn" type="button" class="nav-btn">
       <span>👤</span>
-      <span>ፕሮፋይል</span>
+      <span>Profile</span>
     </button>
   </nav>
 
