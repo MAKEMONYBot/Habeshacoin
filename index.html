@@ -83,16 +83,6 @@
           <button id="submitWithdrawBtn" type="button" class="btn btn-primary">የክፍያ ጥያቄ ላክ (<span id="withdrawEtbText">0</span> ብር)</button>
         </div>
       </section>
-
-      <!-- Developer Test Panel (Remove before final launch) -->
-      <div class="test-controls">
-        <strong>🛠️ የሙከራ መቆጣጠሪያ (ለአንተ ብቻ - ለመሞከር)፦</strong>
-        <div class="test-buttons">
-          <button id="addTestCoinsBtn" type="button">+10 HBC ጨምር</button>
-          <button id="simulateInviteBtn" type="button">+1 ሰው ተጋብዟል</button>
-          <button id="resetAllBtn" type="button" class="reset-btn">ሁሉንም አጽዳ (Reset)</button>
-        </div>
-      </div>
     </main>
 
     <!-- ================= TASK TAB ================= -->
@@ -103,7 +93,7 @@
         <!-- Channel Task 1 -->
         <div class="task-item">
           <div class="task-info">
-            <h4>1. ቻናሉን ጆይን ያድርጉ</h4>
+            <h4>1. @MAKEMONEYETB ጆይን ያድርጉ</h4>
             <span>+1.0 HBC (3 ብር)</span>
           </div>
           <button id="tgTask1Btn" type="button" class="btn btn-outline task-btn">ጆይን በል</button>
@@ -112,7 +102,7 @@
         <!-- Channel Task 2 -->
         <div class="task-item">
           <div class="task-info">
-            <h4>2. ቻናሉን ጆይን ያድርጉ</h4>
+            <h4>2. @HABESHA_COIN_REWARD ጆይን ያድርጉ</h4>
             <span>+1.0 HBC (3 ብር)</span>
           </div>
           <button id="tgTask2Btn" type="button" class="btn btn-outline task-btn">ጆይን በል</button>
@@ -129,19 +119,19 @@
           <button id="adTaskBtn" type="button" class="btn btn-outline task-btn">ማስታወቂያ እይ</button>
         </div>
 
-        <!-- Optional Ad Network Banner Slot -->
+        <!-- Ad Network Banner / Script Slot -->
         <div id="adBannerSlot" class="ad-slot-box">
-          📢 የማስታወቂያ ቦታ (Adsterra / Monetag ሊንክ ወይም ስክሪፕት እዚህ ይገባል)
+          📢 የማስታወቂያ ቦታ (Adsterra / Monetag ስክሪፕት እዚህ ይገባል)
         </div>
       </div>
     </section>
 
-    <!-- ================= PROFILE TAB ================= -->
+    <!-- ================= PROFILE & OWNER TAB ================= -->
     <section id="tab-profile" class="tab-page">
       <div class="card">
         <div class="card-title">👤 ፕሮፋይል (Profile)</div>
         <div class="profile-row">
-          <span>የተጠቃሚ መለያ ቁጥር (User ID):</span>
+          <span>የተጠቃሚ መታወቂያ (User ID):</span>
           <strong id="profileUserId">-</strong>
         </div>
         <div class="profile-row">
@@ -153,12 +143,30 @@
           <strong id="profileEtb">0.00 ብር</strong>
         </div>
         <div class="profile-row">
-          <span>የተጋበዙ ሰዎች ቁጥር:</span>
+          <span>የተጋበዙ ሰዎች:</span>
           <strong><span id="profileInvites">0</span> / 20</strong>
         </div>
         <div class="profile-row">
           <span>የተጠናቀቁ ቻናሎች:</span>
           <strong id="profileTgDone">0 / 2</strong>
+        </div>
+      </div>
+
+      <!-- Owner Access Card -->
+      <div class="card">
+        <div class="card-title">🛡️ የባለቤት መግቢያ (Owner Access)</div>
+        <div id="ownerLoginBox" class="owner-login-box">
+          <input type="password" id="ownerPinInput" class="form-input" placeholder="የOwner PIN ኮድ ያስገቡ" />
+          <button id="ownerLoginBtn" type="button" class="btn btn-gold">እንደ Owner ግባ</button>
+        </div>
+
+        <div id="ownerPanel" class="owner-panel">
+          <div class="owner-header">
+            <span>📥 የማውጫ ጥያቄዎች (Withdraw Requests)</span>
+            <button id="clearRequestsBtn" type="button" class="btn-mini-danger">ሁሉንም አጽዳ</button>
+          </div>
+          <div id="requestsList" class="requests-list"></div>
+          <button id="ownerLogoutBtn" type="button" class="btn btn-outline owner-logout-btn">ከOwner ውጣ</button>
         </div>
       </div>
     </section>
@@ -168,15 +176,15 @@
   <nav class="bottom-nav">
     <button id="navHomeBtn" type="button" class="nav-btn active">
       <span>🏠</span>
-      <span>Home</span>
+      <span>ሆም</span>
     </button>
     <button id="navTaskBtn" type="button" class="nav-btn">
       <span>🎯</span>
-      <span>Task</span>
+      <span>ታስክ</span>
     </button>
     <button id="navProfileBtn" type="button" class="nav-btn">
       <span>👤</span>
-      <span></span></span>Profile</span>
+      <span>ፕሮፋይል</span>
     </button>
   </nav>
 
