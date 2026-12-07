@@ -260,7 +260,21 @@ header {
   border-bottom: none;
 }
 
-/* Owner Panel */
+.secret-id-trigger {
+  cursor: pointer;
+  user-select: none;
+  color: var(--gold);
+}
+
+/* Hidden Owner Gate */
+.owner-gate-card {
+  display: none;
+}
+
+.owner-gate-card.unlocked {
+  display: block;
+}
+
 .owner-login-box {
   display: flex;
   flex-direction: column;
@@ -305,6 +319,29 @@ header {
   padding: 12px;
   font-size: 13px;
   line-height: 1.5;
+}
+
+.status-badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 99px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.status-pending {
+  background: rgba(245, 158, 11, 0.2);
+  color: var(--gold);
+}
+
+.status-confirmed {
+  background: rgba(16, 185, 129, 0.2);
+  color: var(--primary);
+}
+
+.status-rejected {
+  background: rgba(239, 68, 68, 0.2);
+  color: #fca5a5;
 }
 
 .request-actions {
@@ -361,7 +398,7 @@ header {
   padding: 0 14px;
 }
 
-/* Withdraw Criteria & Form */
+/* Withdraw Criteria, Form & User Status */
 .criteria-box {
   display: none;
   background: rgba(245, 158, 11, 0.12);
@@ -378,6 +415,17 @@ header {
   margin-top: 12px;
   flex-direction: column;
   gap: 10px;
+}
+
+.user-status-box {
+  display: none;
+  margin-top: 12px;
+  padding: 12px;
+  border-radius: 10px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  font-size: 13px;
+  line-height: 1.5;
 }
 
 .form-input {
