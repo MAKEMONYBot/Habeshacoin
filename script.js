@@ -10,7 +10,8 @@ const CONFIG = {
   REQUIRED_INVITES: 20,                                // 50 HBC ከሞላ በኋላ የሚጠየቅ 20 ሰው
   TELEGRAM_URL_1: "https://t.me/MAKEMONEYETB",         // የመጀመሪያው የቴሌግራም ቻናል ሊንክ
   TELEGRAM_URL_2: "https://t.me/HABESHA_COIN_REWARD",  // ሁለተኛው የቴሌግራም ቻናል ሊንክ
-  AD_DIRECT_LINK: "https://example.com"                // የ Adsterra / Monetag Direct Link እዚህ ያስገቡ
+  AD_DIRECT_LINK: "https://example.com",               // የ Adsterra / Monetag Direct Link እዚህ ያስገቡ
+  OWNER_PIN: "2026"                                    // የOwner መግቢያ PIN ኮድ (ወደምትፈልገው ቀይረው)
 };
 
 // ====== STATE MANAGEMENT ======
@@ -23,11 +24,18 @@ let state = JSON.parse(localStorage.getItem("hbc_user_state")) || {
   tg2Joined: false
 };
 
+let withdrawRequests = JSON.parse(localStorage.getItem("hbc_withdraw_requests")) || [];
+let isOwnerLoggedIn = false;
 let vpnDetected = false;
 
 function saveState() {
   localStorage.setItem("hbc_user_state", JSON.stringify(state));
   updateUI();
+}
+
+function saveRequests() {
+  localStorage.setItem("hbc_withdraw_requests", JSON.stringify(withdrawRequests));
+  renderRequests();
 }
 
 function showToast(msg) {
@@ -209,7 +217,7 @@ function copyInvite() {
   showToast("📋 የመጋበዣ ሊንክ ተኮርጇል!");
 }
 
-// ====== WITHDRAWAL 2-STEP LOGIC ======
+// ====== WITHDRAWAL 2-STEP LOGIC & REQUEST LOGGING ======
 function handleWithdrawClick() {
   if (blockIfVPN()) return;
 
@@ -243,29 +251,99 @@ function submitWithdraw() {
     showToast("⚠️ እባክዎ የቴሌብር ወይም የባንክ ቁጥርዎን ያስገቡ!");
     return;
   }
-  const amountEtb = (state.balance * CONFIG.COIN_TO_ETB).toFixed(2);
-  alert(`ጥያቄዎ በተሳካ ሁኔታ ተልኳል!\n\nመጠን: ${state.balance} HBC (${amountEtb} ብር)\nመንገድ: ${method}\nአካውንት: ${acc}`);
+
+  const amountHbc = Number(state.balance.toFixed(2));
+  const amountEtb = (amountHbc * CONFIG.COIN_TO_ETB).toFixed(2);
+
+  withdrawRequests.unshift({
+    id: "REQ" + Date.now(),
+    userId: state.userId,
+    method: method,
+    account: acc,
+    hbc: amountHbc,
+    etb: amountEtb,
+    status: "Pending",
+    time: new Date().toLocaleString()
+  });
+  saveRequests();
+
+  alert(`ጥያቄዎ በተሳካ ሁኔታ ተልኳል!\n\nመጠን: ${amountHbc} HBC (${amountEtb} ብር)\nመንገድ: ${method}\nአካውንት: ${acc}`);
+
   state.balance = 0;
   saveState();
+  document.getElementById("payAccount").value = "";
   document.getElementById("withdrawForm").style.display = "none";
 }
 
-// ====== TEST FUNCTIONS ======
-function addTestCoins(amt) {
-  state.balance += amt;
-  saveState();
+// ====== OWNER PANEL FUNCTIONS ======
+function loginOwner() {
+  const pinInput = document.getElementById("ownerPinInput");
+  if (pinInput.value.trim() === CONFIG.OWNER_PIN) {
+    isOwnerLoggedIn = true;
+    pinInput.value = "";
+    document.getElementById("ownerLoginBox").style.display = "none";
+    document.getElementById("ownerPanel").style.display = "block";
+    renderRequests();
+    showToast("✅ እንደ Owner በተሳካ ሁኔታ ገብተዋል።");
+  } else {
+    showToast("❌ የተሳሳተ የOwner PIN ኮድ!");
+  }
 }
 
-function simulateInvite() {
-  state.invites += 1;
-  state.balance += CONFIG.INVITE_REWARD;
-  saveState();
-  showToast(`👥 1 ሰው ተጋብዟል (+1 HBC)! ጠቅላላ: ${state.invites}`);
+function logoutOwner() {
+  isOwnerLoggedIn = false;
+  document.getElementById("ownerPanel").style.display = "none";
+  document.getElementById("ownerLoginBox").style.display = "flex";
+  showToast("ከOwner ሁኔታ ወጥተዋል።");
 }
 
-function resetAll() {
-  localStorage.removeItem("hbc_user_state");
-  location.reload();
+function updateRequestStatus(reqId, newStatus) {
+  if (!isOwnerLoggedIn) return;
+  withdrawRequests = withdrawRequests.map((req) =>
+    req.id === reqId ? { ...req, status: newStatus } : req
+  );
+  saveRequests();
+  showToast(`ጥያቄው ወደ "${newStatus}" ተቀይሯል።`);
+}
+
+function clearAllRequests() {
+  if (!isOwnerLoggedIn) return;
+  withdrawRequests = [];
+  saveRequests();
+  showToast("የማውጫ ጥያቄዎች ተጸድተዋል።");
+}
+
+function renderRequests() {
+  const listEl = document.getElementById("requestsList");
+  if (!listEl) return;
+
+  if (withdrawRequests.length === 0) {
+    listEl.innerHTML = `<p class="muted-text">እስካሁን ምንም የማውጫ ጥያቄ የለም።</p>`;
+    return;
+  }
+
+  listEl.innerHTML = withdrawRequests
+    .map(
+      (req) => `
+      <div class="request-card">
+        <div><strong>User:</strong> ${req.userId} | <strong>Status:</strong> ${req.status}</div>
+        <div><strong>መጠን:</strong> ${req.hbc} HBC (${req.etb} ብር)</div>
+        <div><strong>መንገድ:</strong> ${req.method} — <strong>አካውንት:</strong> ${req.account}</div>
+        <div class="muted-text">${req.time}</div>
+        <div class="request-actions">
+          <button type="button" class="btn-approve" data-req-id="${req.id}" data-action="Approved">Approve</button>
+          <button type="button" class="btn-reject" data-req-id="${req.id}" data-action="Rejected">Reject</button>
+        </div>
+      </div>
+    `
+    )
+    .join("");
+
+  listEl.querySelectorAll("[data-req-id]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      updateRequestStatus(btn.dataset.reqId, btn.dataset.action);
+    });
+  });
 }
 
 // ====== BIND EVENTS SAFELY ======
@@ -285,7 +363,7 @@ document.addEventListener("DOMContentLoaded", () => {
   document.getElementById("withdrawBtn").addEventListener("click", handleWithdrawClick);
   document.getElementById("submitWithdrawBtn").addEventListener("click", submitWithdraw);
 
-  document.getElementById("addTestCoinsBtn").addEventListener("click", () => addTestCoins(10));
-  document.getElementById("simulateInviteBtn").addEventListener("click", simulateInvite);
-  document.getElementById("resetAllBtn").addEventListener("click", resetAll);
+  document.getElementById("ownerLoginBtn").addEventListener("click", loginOwner);
+  document.getElementById("ownerLogoutBtn").addEventListener("click", logoutOwner);
+  document.getElementById("clearRequestsBtn").addEventListener("click", clearAllRequests);
 });
