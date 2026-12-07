@@ -260,6 +260,85 @@ header {
   border-bottom: none;
 }
 
+/* Owner Panel */
+.owner-login-box {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.owner-panel {
+  display: none;
+  margin-top: 10px;
+}
+
+.owner-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.btn-mini-danger {
+  background: rgba(239, 68, 68, 0.18);
+  color: #fca5a5;
+  border: 1px solid var(--danger);
+  padding: 5px 10px;
+  border-radius: 8px;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.requests-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.request-card {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.request-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.btn-approve {
+  background: var(--primary);
+  color: #06281e;
+  border: none;
+  padding: 6px 10px;
+  border-radius: 7px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.btn-reject {
+  background: rgba(239, 68, 68, 0.2);
+  color: #fca5a5;
+  border: 1px solid var(--danger);
+  padding: 6px 10px;
+  border-radius: 7px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.owner-logout-btn {
+  margin-top: 6px;
+}
+
 /* Invite Box */
 .invite-box {
   display: flex;
@@ -360,30 +439,4 @@ header {
   display: none;
   z-index: 999;
   box-shadow: 0 5px 15px rgba(0, 0, 0, 0.4);
-}
-
-/* Dev Test Controls */
-.test-controls {
-  margin-top: 20px;
-  padding: 12px;
-  border: 1px dashed #475569;
-  border-radius: 12px;
-  font-size: 12px;
-  color: var(--muted);
-}
-
-.test-buttons {
-  display: flex;
-  gap: 6px;
-  margin-top: 8px;
-  flex-wrap: wrap;
-}
-
-.test-buttons button {
-  padding: 5px 8px;
-  cursor: pointer;
-}
-
-.reset-btn {
-  color: red;
 }
