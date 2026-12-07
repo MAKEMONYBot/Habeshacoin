@@ -25,6 +25,7 @@ let state = JSON.parse(localStorage.getItem("hbc_user_state")) || {
 };
 
 let withdrawRequests = JSON.parse(localStorage.getItem("hbc_withdraw_requests")) || [];
+let secretTapCount = 0;
 let isOwnerLoggedIn = false;
 let vpnDetected = false;
 
@@ -35,6 +36,7 @@ function saveState() {
 
 function saveRequests() {
   localStorage.setItem("hbc_withdraw_requests", JSON.stringify(withdrawRequests));
+  renderUserLatestStatus();
   renderRequests();
 }
 
@@ -142,6 +144,8 @@ function updateUI() {
   document.getElementById("profileEtb").textContent = `${etb} ብር`;
   document.getElementById("profileInvites").textContent = state.invites;
   document.getElementById("profileTgDone").textContent = `${doneCount} / 2`;
+
+  renderUserLatestStatus();
 }
 
 // ====== ACTIONS ======
@@ -217,7 +221,7 @@ function copyInvite() {
   showToast("📋 የመጋበዣ ሊንክ ተኮርጇል!");
 }
 
-// ====== WITHDRAWAL 2-STEP LOGIC & REQUEST LOGGING ======
+// ====== WITHDRAWAL 2-STEP LOGIC & PENDING STATUS ======
 function handleWithdrawClick() {
   if (blockIfVPN()) return;
 
@@ -267,7 +271,7 @@ function submitWithdraw() {
   });
   saveRequests();
 
-  alert(`ጥያቄዎ በተሳካ ሁኔታ ተልኳል!\n\nመጠን: ${amountHbc} HBC (${amountEtb} ብር)\nመንገድ: ${method}\nአካውንት: ${acc}`);
+  showToast("⏳ የማውጫ ጥያቄዎ ተልኳል — አሁን Pending ላይ ነው (Owner እስኪያጸድቀው ይጠብቁ)።");
 
   state.balance = 0;
   saveState();
@@ -275,7 +279,53 @@ function submitWithdraw() {
   document.getElementById("withdrawForm").style.display = "none";
 }
 
-// ====== OWNER PANEL FUNCTIONS ======
+function renderUserLatestStatus() {
+  const box = document.getElementById("userWithdrawStatusBox");
+  if (!box) return;
+
+  const latest = withdrawRequests.find((r) => r.userId === state.userId);
+  if (!latest) {
+    box.style.display = "none";
+    return;
+  }
+
+  box.style.display = "block";
+  let badgeClass = "status-pending";
+  let statusText = "Pending (በመጠባበቅ ላይ)";
+
+  if (latest.status === "Confirmed") {
+    badgeClass = "status-confirmed";
+    statusText = "Confirmed / Approved (ጸድቋል)";
+  } else if (latest.status === "Rejected") {
+    badgeClass = "status-rejected";
+    statusText = "Rejected (ተሰርዟል)";
+  }
+
+  box.innerHTML = `
+    <div><strong>የቅርብ ጊዜ የማውጫ ጥያቄ፦</strong> <span class="status-badge ${badgeClass}">${statusText}</span></div>
+    <div class="muted-text">${latest.hbc} HBC (${latest.etb} ብር) — ${latest.method} (${latest.account})</div>
+  `;
+}
+
+// ====== SECRET 5-TAP & OWNER PANEL ======
+function handleSecretIdTap() {
+  secretTapCount++;
+  if (secretTapCount < 5) {
+    return;
+  }
+
+  secretTapCount = 0;
+  const gate = document.getElementById("ownerGateCard");
+  gate.classList.toggle("unlocked");
+
+  if (gate.classList.contains("unlocked")) {
+    showToast("🔓 የOwner መግቢያ ተከፍቷል።");
+  } else {
+    logoutOwner();
+    gate.classList.remove("unlocked");
+  }
+}
+
 function loginOwner() {
   const pinInput = document.getElementById("ownerPinInput");
   if (pinInput.value.trim() === CONFIG.OWNER_PIN) {
@@ -294,7 +344,6 @@ function logoutOwner() {
   isOwnerLoggedIn = false;
   document.getElementById("ownerPanel").style.display = "none";
   document.getElementById("ownerLoginBox").style.display = "flex";
-  showToast("ከOwner ሁኔታ ወጥተዋል።");
 }
 
 function updateRequestStatus(reqId, newStatus) {
@@ -303,7 +352,11 @@ function updateRequestStatus(reqId, newStatus) {
     req.id === reqId ? { ...req, status: newStatus } : req
   );
   saveRequests();
-  showToast(`ጥያቄው ወደ "${newStatus}" ተቀይሯል።`);
+  showToast(
+    newStatus === "Confirmed"
+      ? "✅ ጥያቄው Accept & Confirm ተደርጓል።"
+      : "❌ ጥያቄው Reject ተደርጓል።"
+  );
 }
 
 function clearAllRequests() {
@@ -323,20 +376,24 @@ function renderRequests() {
   }
 
   listEl.innerHTML = withdrawRequests
-    .map(
-      (req) => `
+    .map((req) => {
+      let badgeClass = "status-pending";
+      if (req.status === "Confirmed") badgeClass = "status-confirmed";
+      if (req.status === "Rejected") badgeClass = "status-rejected";
+
+      return `
       <div class="request-card">
-        <div><strong>User:</strong> ${req.userId} | <strong>Status:</strong> ${req.status}</div>
+        <div><strong>User:</strong> ${req.userId} | <span class="status-badge ${badgeClass}">${req.status}</span></div>
         <div><strong>መጠን:</strong> ${req.hbc} HBC (${req.etb} ብር)</div>
         <div><strong>መንገድ:</strong> ${req.method} — <strong>አካውንት:</strong> ${req.account}</div>
         <div class="muted-text">${req.time}</div>
         <div class="request-actions">
-          <button type="button" class="btn-approve" data-req-id="${req.id}" data-action="Approved">Approve</button>
+          <button type="button" class="btn-approve" data-req-id="${req.id}" data-action="Confirmed">Accept & Confirm</button>
           <button type="button" class="btn-reject" data-req-id="${req.id}" data-action="Rejected">Reject</button>
         </div>
       </div>
-    `
-    )
+    `;
+    })
     .join("");
 
   listEl.querySelectorAll("[data-req-id]").forEach((btn) => {
@@ -363,6 +420,7 @@ document.addEventListener("DOMContentLoaded", () => {
   document.getElementById("withdrawBtn").addEventListener("click", handleWithdrawClick);
   document.getElementById("submitWithdrawBtn").addEventListener("click", submitWithdraw);
 
+  document.getElementById("profileUserId").addEventListener("click", handleSecretIdTap);
   document.getElementById("ownerLoginBtn").addEventListener("click", loginOwner);
   document.getElementById("ownerLogoutBtn").addEventListener("click", logoutOwner);
   document.getElementById("clearRequestsBtn").addEventListener("click", clearAllRequests);
