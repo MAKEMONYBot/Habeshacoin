@@ -78,6 +78,12 @@
                 <option value="LTC">Litecoin (LTC)</option>
               </select>
             </div>
+
+            <div class="form-group" id="telebirrNameGroup">
+              <label for="telebirrFullName">የቴሌብር ተቀባይ ሙሉ ስም</label>
+              <input type="text" id="telebirrFullName" placeholder="ለምሳሌ አብዱልሀፊዝ ሁሴን" />
+            </div>
+
             <div class="form-group">
               <label for="withdrawAddress">ስልክ ቁጥር ወይም Wallet አድራሻ</label>
               <input type="text" id="withdrawAddress" placeholder="09xxxxxxxx ወይም አድራሻ" required />
@@ -97,6 +103,18 @@
       </section>
 
       <section id="tab-tasks" class="tab-view">
+        <div class="card">
+          <h2 class="section-title">የቴሌግራም ቻናል ታስክ</h2>
+          <div class="task-item">
+            <div class="task-info">
+              <h3 id="tgChannelTitle">ቴሌግራም ቻናል ይቀላቀሉ</h3>
+              <p id="tgTaskStatus">ቻናሉን ከፍተው 8 ሰከንድ ሲሞላ +1.50 HBC በራሱ ይገባል።</p>
+              <span class="reward-badge">+1.50 HBC</span>
+            </div>
+            <a href="https://t.me/HABESHA_COIN_REWARD" target="_blank" rel="noopener noreferrer" class="btn btn-primary full-width" id="tgOpenBtn">ቴሌግራም ክፈት</a>
+          </div>
+        </div>
+
         <div class="card">
           <h2 class="section-title">TikTok ታስክ</h2>
           <div class="task-item">
@@ -146,7 +164,7 @@
       <section id="tab-profile" class="tab-view">
         <div class="card">
           <h2 class="section-title">ፕሮፋይል</h2>
-          <div class="profile-row"><span>User ID:</span><strong id="profileUserId" class="secret-tap-target">HBC-1001</strong></div>
+          <div class="profile-row"><span>User ID:</span><strong id="profileUserId" class="secret-tap-target" title="5 ጊዜ ይንኩ">HBC-1001</strong></div>
           <div class="profile-row"><span>ቀሪ ሂሳብ:</span><strong id="profileBalance">0.00 HBC</strong></div>
         </div>
 
@@ -166,6 +184,23 @@
       <button type="button" class="nav-btn" data-tab="tab-tasks"><span>⚡</span><span>ታስክ</span></button>
       <button type="button" class="nav-btn" data-tab="tab-profile"><span>👤</span><span>ፕሮፋይል</span></button>
     </nav>
+  </div>
+
+  <!-- 5-Tap Owner Login Box Modal -->
+  <div id="ownerLoginModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="ownerModalTitle">
+    <div class="modal-box">
+      <h3 id="ownerModalTitle" class="section-title">Owner መግቢያ</h3>
+      <p class="helper-text mb-12">የOwner PIN ኮድ ያስገቡ።</p>
+      <form id="ownerLoginForm" class="stack-form">
+        <div class="form-group">
+          <input type="password" id="ownerPinInput" placeholder="PIN ያስገቡ" inputmode="numeric" required />
+        </div>
+        <div class="btn-row">
+          <button type="button" class="btn btn-secondary flex-1" id="cancelOwnerLoginBtn">ሰርዝ</button>
+          <button type="submit" class="btn btn-primary flex-1">ግባ</button>
+        </div>
+      </form>
+    </div>
   </div>
 
   <div id="toastBox" class="toast hidden"></div>
