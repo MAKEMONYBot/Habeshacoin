@@ -121,33 +121,22 @@
           <h2 class="section-title">የማህበራዊ ሚዲያ ታስክ</h2>
           <div class="task-item">
             <div class="task-info">
-              <h3>TikTok ፎሎ ያድርጉ </h3>
+              <h3>TikTok ፎሎ ያድርጉ (@mrabdu.ai)</h3>
               <p id="tiktokTaskStatus">
-                1) "TikTok ክፈት" ይጫኑ • 2) ፎሎ አድርገው 8 ሰከንድ ይቆዩ • 3) የማረጋገጫ ኮድ <strong>HBC-2026</strong> አስገብተው ቬሪፋይ ያድርጉ።
+                "TikTok ክፈት" ይጫኑ እና 8 ሰከንድ ቆይተው ሲጨርሱ ሽልማቱ በራሱ ይገባልዎታል።
               </p>
               <span class="reward-badge">+2.00 HBC</span>
-            </div>
-            <div class="form-group">
-              <input
-                type="text"
-                id="tiktokVerifyCodeInput"
-                placeholder="የማረጋገጫ ኮድ ያስገቡ (HBC-2026)"
-                autocomplete="off"
-              />
             </div>
             <div class="task-actions">
               <a
                 href="https://www.tiktok.com/@mrabdu.ai"
                 target="_blank"
                 rel="noopener noreferrer"
-                class="btn btn-secondary"
+                class="btn btn-primary full-width"
                 id="tiktokOpenBtn"
               >
-                TikTok ክፈት
+                TikTok ክፈት &amp; ፎሎ አድርግ
               </a>
-              <button type="button" class="btn btn-primary" id="tiktokClaimBtn" disabled>
-                ቬሪፋይ &amp; ተቀበል
-              </button>
             </div>
           </div>
         </div>
@@ -155,7 +144,7 @@
         <div class="card">
           <h2 class="section-title">የማስታወቂያ ታስክ (Direct Link)</h2>
           <p class="helper-text mb-12">
-            ማስታወቂያውን ይክፈቱ እና <strong>10 ሰከንድ</strong> ቆይተው ሲመለሱ ሽልማት ይቀበሉ።
+            ማስታወቂያውን ይክፈቱ እና <strong>10 ሰከንድ</strong> ሲሞላ ሽልማቱ በራሱ ይገባልዎታል።
           </p>
           <div class="task-item">
             <div class="task-info">
@@ -164,11 +153,8 @@
               <span class="reward-badge">+0.20 HBC</span>
             </div>
             <div class="task-actions">
-              <button type="button" class="btn btn-secondary" id="openAdLinkBtn">
+              <button type="button" class="btn btn-primary full-width" id="openAdLinkBtn">
                 ማስታወቂያ ክፈት
-              </button>
-              <button type="button" class="btn btn-primary" id="claimAdRewardBtn" disabled>
-                ሽልማት ተቀበል
               </button>
             </div>
           </div>
@@ -177,29 +163,18 @@
         <div class="card">
           <h2 class="section-title">ልዩ የአፕሊኬሽን ታስኮች (Exclusive)</h2>
           <p class="helper-text mb-12">
-            ከሁለቱ አንዱን ብቻ ይስሩ — ሊንኩን ከፍተው <strong>12 ሰከንድ</strong> ከቆዩ በኋላ ኮድ <strong>APP-10</strong> አስገብተው ቬሪፋይ ያድርጉ።
+            ከሁለቱ አንዱን ብቻ ይስሩ — ሊንኩን ከፍተው <strong>12 ሰከንድ</strong> ሲጨርሱ ሽልማቱ በራሱ ይገባል (ሌላኛው ይዘጋል)።
           </p>
 
           <div class="task-item" id="appTaskCard1">
             <div class="task-info">
               <h3>አማራጭ 1፦ አፕሊኬሽን ያውርዱና ይሞክሩ</h3>
-              <p id="appTask1Status">ሊንኩን ከፍተው 12 ሰከንድ ይቆዩ፤ ከዚያ ኮድ APP-10 አስገብተው ቬሪፋይ ያድርጉ።</p>
+              <p id="appTask1Status">ሊንኩን ከፍተው 12 ሰከንድ ሲሞላ ሽልማቱ በራሱ ይሰጣል።</p>
               <span class="reward-badge">+10.00 HBC</span>
             </div>
-            <div class="form-group">
-              <input
-                type="text"
-                id="appTask1CodeInput"
-                placeholder="የማረጋገጫ ኮድ ያስገቡ (APP-10)"
-                autocomplete="off"
-              />
-            </div>
             <div class="task-actions">
-              <button type="button" class="btn btn-secondary" id="openAppTask1Btn">
+              <button type="button" class="btn btn-primary full-width" id="openAppTask1Btn">
                 አፕ 1 ክፈት
-              </button>
-              <button type="button" class="btn btn-primary" id="completeAppTask1Btn" disabled>
-                ቬሪፋይ አድርግ
               </button>
             </div>
           </div>
@@ -207,23 +182,12 @@
           <div class="task-item mt-12" id="appTaskCard2">
             <div class="task-info">
               <h3>አማራጭ 2፦ ሁለተኛ አፕሊኬሽን ይሞክሩ</h3>
-              <p id="appTask2Status">ሊንኩን ከፍተው 12 ሰከንድ ይቆዩ፤ ከዚያ ኮድ APP-10 አስገብተው ቬሪፋይ ያድርጉ።</p>
+              <p id="appTask2Status">ሊንኩን ከፍተው 12 ሰከንድ ሲሞላ ሽልማቱ በራሱ ይሰጣል።</p>
               <span class="reward-badge">+10.00 HBC</span>
             </div>
-            <div class="form-group">
-              <input
-                type="text"
-                id="appTask2CodeInput"
-                placeholder="የማረጋገጫ ኮድ ያስገቡ (APP-10)"
-                autocomplete="off"
-              />
-            </div>
             <div class="task-actions">
-              <button type="button" class="btn btn-secondary" id="openAppTask2Btn">
+              <button type="button" class="btn btn-primary full-width" id="openAppTask2Btn">
                 አፕ 2 ክፈት
-              </button>
-              <button type="button" class="btn btn-primary" id="completeAppTask2Btn" disabled>
-                ቬሪፋይ አድርግ
               </button>
             </div>
           </div>
