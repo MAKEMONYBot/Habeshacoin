@@ -1,490 +1,461 @@
-:root {
-  --bg: #0b1120;
-  --card: #131c31;
-  --primary: #10b981;
-  --primary-dark: #059669;
-  --gold: #f59e0b;
-  --text: #f8fafc;
-  --muted: #94a3b8;
-  --danger: #ef4444;
-  --border: #1e293b;
+const CONFIG = {
+  STORAGE_KEY: "one_habesha_coin_state_v1",
+  OWNER_PIN: "2026",
+  AD_DIRECT_LINK: "https://arwf.org/4/22fede62b839a34aba9d2a973e166aa9",
+  AD_WAIT_SECONDS: 10,
+  REWARDS: {
+    DAILY_CHECKIN: 0.5,
+    TIKTOK_FOLLOW: 2.0,
+    AD_VIEW: 0.2,
+    EXCLUSIVE_APP: 10.0,
+    REFERRAL_BONUS: 1.0
+  }
+};
+
+function createDefaultState() {
+  const randomSuffix = Math.floor(1000 + Math.random() * 9000);
+  return {
+    userId: `HBC-${randomSuffix}`,
+    balance: 0,
+    referrals: 0,
+    completedTasksCount: 0,
+    lastCheckinDate: null,
+    tiktokOpened: false,
+    tiktokClaimed: false,
+    exclusiveAppCompleted: null, // "app1" | "app2" | null
+    withdrawals: []
+  };
 }
 
-* {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
-  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+let state = loadState();
+let adCountdownTimer = null;
+let adSecondsLeft = 0;
+let adReadyToClaim = false;
+let secretTapCount = 0;
+let secretTapResetTimer = null;
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(CONFIG.STORAGE_KEY);
+    if (!raw) return createDefaultState();
+    return { ...createDefaultState(), ...JSON.parse(raw) };
+  } catch (err) {
+    console.error("Failed to load state:", err);
+    return createDefaultState();
+  }
 }
 
-body {
-  background-color: var(--bg);
-  color: var(--text);
-  display: flex;
-  justify-content: center;
-  min-height: 100vh;
-  padding: 16px;
+function saveState() {
+  try {
+    localStorage.setItem(CONFIG.STORAGE_KEY, JSON.stringify(state));
+  } catch (err) {
+    console.error("Failed to save state:", err);
+  }
 }
 
-.app-container {
-  width: 100%;
-  max-width: 440px;
-  padding-bottom: 84px;
+function showToast(message) {
+  const toast = document.getElementById("toastBox");
+  if (!toast) return;
+  toast.textContent = message;
+  toast.classList.remove("hidden");
+  clearTimeout(showToast._timer);
+  showToast._timer = setTimeout(() => {
+    toast.classList.add("hidden");
+  }, 2800);
 }
 
-/* Tab Pages */
-.tab-page {
-  display: none;
+function getTodayString() {
+  return new Date().toISOString().slice(0, 10);
 }
 
-.tab-page.active {
-  display: block;
+function formatHBC(value) {
+  return `${Number(value || 0).toFixed(2)} HBC`;
 }
 
-/* VPN Warning */
-.vpn-banner {
-  display: none;
-  background: rgba(239, 68, 68, 0.15);
-  border: 1px solid var(--danger);
-  color: #fca5a5;
-  padding: 12px;
-  border-radius: 12px;
-  margin-bottom: 14px;
-  font-size: 13px;
-  line-height: 1.5;
+function getReferralLink() {
+  const baseUrl = `${window.location.origin}${window.location.pathname}`;
+  return `${baseUrl}?ref=${encodeURIComponent(state.userId)}`;
 }
 
-/* Header */
-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 18px;
+/* ---------------- Navigation ---------------- */
+function initNavigation() {
+  const navButtons = document.querySelectorAll(".nav-btn");
+  const tabViews = document.querySelectorAll(".tab-view");
+
+  navButtons.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const targetTabId = btn.dataset.tab;
+      navButtons.forEach((b) => b.classList.toggle("active", b === btn));
+      tabViews.forEach((view) => {
+        view.classList.toggle("active", view.id === targetTabId);
+      });
+    });
+  });
 }
 
-.logo {
-  font-size: 20px;
-  font-weight: 800;
-  color: var(--gold);
-  display: flex;
-  align-items: center;
-  gap: 8px;
+/* ---------------- Daily Check-in ---------------- */
+function initDailyCheckin() {
+  const btn = document.getElementById("dailyCheckinBtn");
+  btn.addEventListener("click", () => {
+    const today = getTodayString();
+    if (state.lastCheckinDate === today) {
+      showToast("የዛሬውን ዕለታዊ ቼክ-ኢን አግኝተዋል።");
+      return;
+    }
+    state.lastCheckinDate = today;
+    state.balance += CONFIG.REWARDS.DAILY_CHECKIN;
+    state.completedTasksCount += 1;
+    saveState();
+    renderAll();
+    showToast(`+${CONFIG.REWARDS.DAILY_CHECKIN.toFixed(2)} HBC ተጨምሯል!`);
+  });
 }
 
-.rate-badge {
-  background: rgba(245, 158, 11, 0.15);
-  color: var(--gold);
-  padding: 6px 10px;
-  border-radius: 20px;
-  font-size: 12px;
-  font-weight: 600;
-  border: 1px solid rgba(245, 158, 11, 0.3);
+/* ---------------- TikTok Task (@mrabdu.ai = +2 HBC) ---------------- */
+function initTikTokTask() {
+  const openBtn = document.getElementById("tiktokOpenBtn");
+  const claimBtn = document.getElementById("tiktokClaimBtn");
+
+  openBtn.addEventListener("click", () => {
+    state.tiktokOpened = true;
+    saveState();
+  });
+
+  claimBtn.addEventListener("click", () => {
+    if (state.tiktokClaimed) {
+      showToast("የTikTok ታስክ ሽልማት አስቀድሞ ተወስዷል።");
+      return;
+    }
+    if (!state.tiktokOpened) {
+      showToast("መጀመሪያ 'TikTok ክፈት' ብለው አካውንቱን ፎሎ ያድርጉ።");
+      return;
+    }
+    state.tiktokClaimed = true;
+    state.balance += CONFIG.REWARDS.TIKTOK_FOLLOW;
+    state.completedTasksCount += 1;
+    saveState();
+    renderAll();
+    showToast(`+${CONFIG.REWARDS.TIKTOK_FOLLOW.toFixed(2)} HBC ተሰጥቶዎታል!`);
+  });
 }
 
-/* Balance Card */
-.balance-card {
-  background: linear-gradient(135deg, #065f46 0%, #0f172a 100%);
-  border: 1px solid rgba(16, 185, 129, 0.4);
-  border-radius: 18px;
-  padding: 20px;
-  margin-bottom: 18px;
-  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+/* ---------------- Ad Direct Link Task ---------------- */
+function initAdTask() {
+  const openAdBtn = document.getElementById("openAdLinkBtn");
+  const claimAdBtn = document.getElementById("claimAdRewardBtn");
+  const statusEl = document.getElementById("adTimerStatus");
+
+  openAdBtn.addEventListener("click", () => {
+    window.open(CONFIG.AD_DIRECT_LINK, "_blank", "noopener,noreferrer");
+
+    adReadyToClaim = false;
+    claimAdBtn.disabled = true;
+    adSecondsLeft = CONFIG.AD_WAIT_SECONDS;
+    statusEl.textContent = `እባክዎ ${adSecondsLeft} ሰከንድ ይጠብቁ...`;
+
+    clearInterval(adCountdownTimer);
+    adCountdownTimer = setInterval(() => {
+      adSecondsLeft -= 1;
+      if (adSecondsLeft > 0) {
+        statusEl.textContent = `እባክዎ ${adSecondsLeft} ሰከንድ ይጠብቁ...`;
+      } else {
+        clearInterval(adCountdownTimer);
+        adReadyToClaim = true;
+        claimAdBtn.disabled = false;
+        statusEl.textContent = "ዝግጁ ነው! ሽልማትዎን ይቀበሉ።";
+      }
+    }, 1000);
+  });
+
+  claimAdBtn.addEventListener("click", () => {
+    if (!adReadyToClaim) {
+      showToast("እባክዎ 10 ሰከንድ ይጠብቁ።");
+      return;
+    }
+    adReadyToClaim = false;
+    claimAdBtn.disabled = true;
+    statusEl.textContent = "ሽልማት ተወስዷል። እንደገና ለማየት 'ማስታወቂያ ክፈት' ይጫኑ።";
+
+    state.balance += CONFIG.REWARDS.AD_VIEW;
+    state.completedTasksCount += 1;
+    saveState();
+    renderAll();
+    showToast(`+${CONFIG.REWARDS.AD_VIEW.toFixed(2)} HBC ተጨምሯል!`);
+  });
 }
 
-.balance-label {
-  font-size: 13px;
-  color: #a7f3d0;
+/* ---------------- Exclusive App Tasks ---------------- */
+function completeExclusiveApp(choice) {
+  if (state.exclusiveAppCompleted) {
+    showToast("አስቀድመው አንድ የአፕሊኬሽን ታስክ አጠናቀዋል።");
+    return;
+  }
+  state.exclusiveAppCompleted = choice;
+  state.balance += CONFIG.REWARDS.EXCLUSIVE_APP;
+  state.completedTasksCount += 1;
+  saveState();
+  renderAll();
+  showToast(`+${CONFIG.REWARDS.EXCLUSIVE_APP.toFixed(2)} HBC ሽልማት ተጨምሯል!`);
 }
 
-.balance-amount {
-  font-size: 34px;
-  font-weight: 800;
-  margin: 6px 0;
-  color: #ffffff;
+function initExclusiveAppTasks() {
+  document.getElementById("completeAppTask1Btn").addEventListener("click", () => {
+    completeExclusiveApp("app1");
+  });
+  document.getElementById("completeAppTask2Btn").addEventListener("click", () => {
+    completeExclusiveApp("app2");
+  });
 }
 
-.balance-etb {
-  font-size: 15px;
-  color: var(--gold);
-  font-weight: 600;
-  margin-bottom: 14px;
+/* ---------------- Referrals (Copy & Share) ---------------- */
+function initReferrals() {
+  const copyBtn = document.getElementById("copyRefBtn");
+  const shareBtn = document.getElementById("shareRefBtn");
+  const inputEl = document.getElementById("referralLinkInput");
+
+  inputEl.value = getReferralLink();
+
+  copyBtn.addEventListener("click", async () => {
+    const link = getReferralLink();
+    try {
+      await navigator.clipboard.writeText(link);
+      showToast("የግብዣ ሊንክ ኮፒ ተደርጓል!");
+    } catch {
+      inputEl.select();
+      document.execCommand("copy");
+      showToast("የግብዣ ሊንክ ኮፒ ተደርጓል!");
+    }
+  });
+
+  shareBtn.addEventListener("click", async () => {
+    const link = getReferralLink();
+    const shareText = `በOne Habesha Coin (HBC) ታስኮችን ሰርተው HBC ይሰብስቡ፦ ${link}`;
+    if (navigator.share) {
+      try {
+        await navigator.share({
+          title: "One Habesha Coin",
+          text: shareText,
+          url: link
+        });
+      } catch (err) {
+        if (err && err.name !== "AbortError") {
+          showToast("ማጋራት አልተሳካም፤ Copy ይጠቀሙ።");
+        }
+      }
+    } else {
+      try {
+        await navigator.clipboard.writeText(link);
+        showToast("ሊንኩ ኮፒ ተደርጓል፤ በTelegram ወይም WhatsApp ይላኩ።");
+      } catch {
+        showToast("እባክዎ Copy የሚለውን ይጫኑ።");
+      }
+    }
+  });
 }
 
-.progress-wrap {
-  background: rgba(255, 255, 255, 0.1);
-  height: 8px;
-  border-radius: 99px;
-  overflow: hidden;
-  margin-bottom: 6px;
+/* ---------------- Withdraw & Owner Approval ---------------- */
+function initWithdrawals() {
+  const form = document.getElementById("withdrawForm");
+  form.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const method = document.getElementById("withdrawMethod").value;
+    const address = document.getElementById("withdrawAddress").value.trim();
+    const amount = parseFloat(document.getElementById("withdrawAmount").value);
+
+    if (!address) {
+      showToast("እባክዎ ስልክ ቁጥር ወይም አድራሻ ያስገቡ።");
+      return;
+    }
+    if (isNaN(amount) || amount <= 0) {
+      showToast("ትክክለኛ የHBC መጠን ያስገቡ።");
+      return;
+    }
+    if (amount > state.balance) {
+      showToast("በቂ ቀሪ ሂሳብ የለዎትም።");
+      return;
+    }
+
+    state.balance -= amount;
+    const requestItem = {
+      id: `WD-${Date.now()}`,
+      userId: state.userId,
+      method,
+      address,
+      amount,
+      status: "Pending",
+      createdAt: new Date().toLocaleString()
+    };
+
+    state.withdrawals.unshift(requestItem);
+    saveState();
+    form.reset();
+    renderAll();
+    showToast("የማውጫ ጥያቄዎ ተልኳል (Pending)።");
+  });
 }
 
-.progress-bar {
-  height: 100%;
-  background: var(--gold);
-  width: 0%;
-  transition: width 0.3s ease;
+function updateWithdrawalStatus(requestId, newStatus) {
+  const item = state.withdrawals.find((w) => w.id === requestId);
+  if (!item) return;
+
+  if (item.status === "Pending" && newStatus === "Rejected") {
+    state.balance += item.amount;
+  }
+  item.status = newStatus;
+  saveState();
+  renderAll();
+  showToast(`ጥያቄው ${newStatus} ሆኗል።`);
 }
 
-.progress-text {
-  font-size: 12px;
-  color: var(--muted);
-  display: flex;
-  justify-content: space-between;
+/* ---------------- 5-Tap + PIN (2026) Owner Security ---------------- */
+function initOwnerSecurity() {
+  const userIdEl = document.getElementById("profileUserId");
+  const ownerPanel = document.getElementById("ownerPanelSection");
+  const closeBtn = document.getElementById("closeOwnerPanelBtn");
+
+  userIdEl.addEventListener("click", () => {
+    secretTapCount += 1;
+    clearTimeout(secretTapResetTimer);
+    secretTapResetTimer = setTimeout(() => {
+      secretTapCount = 0;
+    }, 2000);
+
+    if (secretTapCount >= 5) {
+      secretTapCount = 0;
+      const pin = prompt("Owner PIN ያስገቡ:");
+      if (pin === CONFIG.OWNER_PIN) {
+        ownerPanel.classList.remove("hidden");
+        renderOwnerWithdrawals();
+        showToast("ወደ Owner Dashboard ገብተዋል።");
+      } else if (pin !== null) {
+        showToast("የተሳሳተ PIN ነው!");
+      }
+    }
+  });
+
+  closeBtn.addEventListener("click", () => {
+    ownerPanel.classList.add("hidden");
+  });
 }
 
-/* Section Cards */
-.card {
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: 16px;
-  padding: 16px;
-  margin-bottom: 16px;
+/* ---------------- Rendering ---------------- */
+function renderWithdrawHistory() {
+  const listEl = document.getElementById("withdrawHistoryList");
+  if (!state.withdrawals.length) {
+    listEl.innerHTML = `<p class="helper-text">እስካሁን የማውጫ ጥያቄ የለም።</p>`;
+    return;
+  }
+
+  listEl.innerHTML = state.withdrawals
+    .map(
+      (w) => `
+      <div class="history-item">
+        <div>
+          <strong>${Number(w.amount).toFixed(2)} HBC</strong> • <span>${w.method}</span>
+          <div class="helper-text">${w.address}</div>
+        </div>
+        <span class="status-badge status-${w.status.toLowerCase()}">${w.status}</span>
+      </div>
+    `
+    )
+    .join("");
 }
 
-.card-title {
-  font-size: 16px;
-  font-weight: 700;
-  margin-bottom: 12px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
+function renderOwnerWithdrawals() {
+  const ownerListEl = document.getElementById("ownerWithdrawalsList");
+  if (!ownerListEl) return;
+
+  if (!state.withdrawals.length) {
+    ownerListEl.innerHTML = `<p class="helper-text">የማውጫ ጥያቄ የለም።</p>`;
+    return;
+  }
+
+  ownerListEl.innerHTML = state.withdrawals
+    .map(
+      (w) => `
+      <div class="history-item owner-item">
+        <div>
+          <strong>${w.userId}</strong> • <strong>${Number(w.amount).toFixed(2)} HBC</strong>
+          <div class="helper-text">${w.method}: ${w.address}</div>
+          <div class="helper-text">Status: <strong>${w.status}</strong></div>
+        </div>
+        <div class="owner-actions">
+          <button type="button" class="btn btn-small btn-approve" data-id="${w.id}" data-action="Approved">
+            Approve
+          </button>
+          <button type="button" class="btn btn-small btn-reject" data-id="${w.id}" data-action="Rejected">
+            Reject
+          </button>
+        </div>
+      </div>
+    `
+    )
+    .join("");
+
+  ownerListEl.querySelectorAll("button[data-id]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      updateWithdrawalStatus(btn.dataset.id, btn.dataset.action);
+    });
+  });
 }
 
-.highlight-gold {
-  color: var(--gold);
-  font-size: 13px;
+function renderAll() {
+  const formattedBalance = formatHBC(state.balance);
+  document.getElementById("headerBalanceText").textContent = formattedBalance;
+  document.getElementById("homeBalanceAmount").textContent = formattedBalance;
+  document.getElementById("profileBalance").textContent = formattedBalance;
+
+  document.getElementById("homeReferralCount").textContent = state.referrals;
+  document.getElementById("referralCountText").textContent = state.referrals;
+  document.getElementById("homeCompletedTasks").textContent = state.completedTasksCount;
+  document.getElementById("profileUserId").textContent = state.userId;
+  document.getElementById("referralLinkInput").value = getReferralLink();
+
+  const checkinBtn = document.getElementById("dailyCheckinBtn");
+  const checkinStatus = document.getElementById("checkinStatusText");
+  if (state.lastCheckinDate === getTodayString()) {
+    checkinBtn.disabled = true;
+    checkinStatus.textContent = "የዛሬ ቼክ-ኢን ተጠናቋል — ነገ ይመለሱ።";
+  } else {
+    checkinBtn.disabled = false;
+    checkinStatus.textContent = "ዛሬ ቼክ-ኢን ማድረግ ይችላሉ";
+  }
+
+  const tiktokClaimBtn = document.getElementById("tiktokClaimBtn");
+  if (state.tiktokClaimed) {
+    tiktokClaimBtn.disabled = true;
+    tiktokClaimBtn.textContent = "ተወስዷል ✓";
+  } else {
+    tiktokClaimBtn.disabled = false;
+    tiktokClaimBtn.textContent = "ቬሪፋይ & ተቀበል";
+  }
+
+  const app1Btn = document.getElementById("completeAppTask1Btn");
+  const app2Btn = document.getElementById("completeAppTask2Btn");
+  if (state.exclusiveAppCompleted === "app1") {
+    app1Btn.disabled = true;
+    app1Btn.textContent = "ተጠናቋል ✓";
+    app2Btn.disabled = true;
+    app2Btn.textContent = "ተዘግቷል";
+  } else if (state.exclusiveAppCompleted === "app2") {
+    app1Btn.disabled = true;
+    app1Btn.textContent = "ተዘግቷል";
+    app2Btn.disabled = true;
+    app2Btn.textContent = "ተጠናቋል ✓";
+  }
+
+  renderWithdrawHistory();
+  renderOwnerWithdrawals();
 }
 
-.highlight-green {
-  color: var(--primary);
-  font-size: 13px;
-}
-
-.muted-text {
-  font-size: 13px;
-  color: var(--muted);
-  line-height: 1.5;
-}
-
-/* Buttons */
-.btn {
-  width: 100%;
-  padding: 12px;
-  border: none;
-  border-radius: 10px;
-  font-size: 14px;
-  font-weight: 700;
-  cursor: pointer;
-  transition: 0.2s;
-}
-
-.btn-primary {
-  background: var(--primary);
-  color: #06281e;
-}
-
-.btn-primary:hover {
-  background: var(--primary-dark);
-  color: #fff;
-}
-
-.btn-gold {
-  background: var(--gold);
-  color: #1e1b18;
-}
-
-.btn-outline {
-  background: transparent;
-  border: 1px solid var(--primary);
-  color: var(--primary);
-}
-
-.btn:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
-/* Task Items */
-.task-item {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 12px 0;
-  border-bottom: 1px solid var(--border);
-  gap: 10px;
-}
-
-.task-item:last-child {
-  border-bottom: none;
-  padding-bottom: 0;
-}
-
-.task-info h4 {
-  font-size: 14px;
-  margin-bottom: 4px;
-}
-
-.task-info span {
-  font-size: 12px;
-  color: var(--gold);
-  font-weight: 600;
-}
-
-.task-btn {
-  width: auto;
-  padding: 8px 14px;
-  font-size: 13px;
-  white-space: nowrap;
-}
-
-.ad-slot-box {
-  margin-top: 12px;
-  padding: 12px;
-  border-radius: 10px;
-  border: 1px dashed #334155;
-  color: var(--muted);
-  font-size: 12px;
-  text-align: center;
-}
-
-/* Profile Rows */
-.profile-row {
-  display: flex;
-  justify-content: space-between;
-  padding: 10px 0;
-  border-bottom: 1px solid var(--border);
-  font-size: 14px;
-}
-
-.profile-row:last-child {
-  border-bottom: none;
-}
-
-.secret-id-trigger {
-  cursor: pointer;
-  user-select: none;
-  color: var(--gold);
-}
-
-/* Hidden Owner Gate */
-.owner-gate-card {
-  display: none;
-}
-
-.owner-gate-card.unlocked {
-  display: block;
-}
-
-.owner-login-box {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.owner-panel {
-  display: none;
-  margin-top: 10px;
-}
-
-.owner-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 10px;
-  font-size: 14px;
-  font-weight: 700;
-}
-
-.btn-mini-danger {
-  background: rgba(239, 68, 68, 0.18);
-  color: #fca5a5;
-  border: 1px solid var(--danger);
-  padding: 5px 10px;
-  border-radius: 8px;
-  font-size: 12px;
-  cursor: pointer;
-}
-
-.requests-list {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  margin-bottom: 12px;
-}
-
-.request-card {
-  background: var(--bg);
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  padding: 12px;
-  font-size: 13px;
-  line-height: 1.5;
-}
-
-.status-badge {
-  display: inline-block;
-  padding: 2px 8px;
-  border-radius: 99px;
-  font-size: 11px;
-  font-weight: 700;
-}
-
-.status-pending {
-  background: rgba(245, 158, 11, 0.2);
-  color: var(--gold);
-}
-
-.status-confirmed {
-  background: rgba(16, 185, 129, 0.2);
-  color: var(--primary);
-}
-
-.status-rejected {
-  background: rgba(239, 68, 68, 0.2);
-  color: #fca5a5;
-}
-
-.request-actions {
-  display: flex;
-  gap: 8px;
-  margin-top: 8px;
-}
-
-.btn-approve {
-  background: var(--primary);
-  color: #06281e;
-  border: none;
-  padding: 6px 10px;
-  border-radius: 7px;
-  font-size: 12px;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.btn-reject {
-  background: rgba(239, 68, 68, 0.2);
-  color: #fca5a5;
-  border: 1px solid var(--danger);
-  padding: 6px 10px;
-  border-radius: 7px;
-  font-size: 12px;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.owner-logout-btn {
-  margin-top: 6px;
-}
-
-/* Invite Box */
-.invite-box {
-  display: flex;
-  gap: 8px;
-  margin-top: 10px;
-}
-
-.invite-input {
-  flex: 1;
-  background: var(--bg);
-  border: 1px solid var(--border);
-  color: var(--text);
-  padding: 10px;
-  border-radius: 8px;
-  font-size: 12px;
-}
-
-.copy-btn {
-  width: auto;
-  padding: 0 14px;
-}
-
-/* Withdraw Criteria, Form & User Status */
-.criteria-box {
-  display: none;
-  background: rgba(245, 158, 11, 0.12);
-  border: 1px solid var(--gold);
-  padding: 14px;
-  border-radius: 12px;
-  margin-top: 12px;
-  font-size: 13px;
-  line-height: 1.6;
-}
-
-.withdraw-form {
-  display: none;
-  margin-top: 12px;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.user-status-box {
-  display: none;
-  margin-top: 12px;
-  padding: 12px;
-  border-radius: 10px;
-  background: var(--bg);
-  border: 1px solid var(--border);
-  font-size: 13px;
-  line-height: 1.5;
-}
-
-.form-input {
-  width: 100%;
-  padding: 10px;
-  border-radius: 8px;
-  border: 1px solid var(--border);
-  background: var(--bg);
-  color: var(--text);
-  font-size: 14px;
-}
-
-/* Bottom Navigation */
-.bottom-nav {
-  position: fixed;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  background: #0f172a;
-  border-top: 1px solid var(--border);
-  display: flex;
-  justify-content: space-around;
-  padding: 8px 10px;
-  z-index: 900;
-}
-
-.nav-btn {
-  background: transparent;
-  border: none;
-  color: var(--muted);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 3px;
-  font-size: 12px;
-  font-weight: 600;
-  padding: 6px 14px;
-  border-radius: 10px;
-  cursor: pointer;
-}
-
-.nav-btn.active {
-  color: var(--gold);
-  background: rgba(245, 158, 11, 0.12);
-}
-
-/* Toast Notification */
-.toast {
-  position: fixed;
-  bottom: 76px;
-  left: 50%;
-  transform: translateX(-50%);
-  background: #1e293b;
-  color: #fff;
-  padding: 10px 18px;
-  border-radius: 99px;
-  font-size: 13px;
-  border: 1px solid var(--primary);
-  display: none;
-  z-index: 999;
-  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.4);
-}
+document.addEventListener("DOMContentLoaded", () => {
+  initNavigation();
+  initDailyCheckin();
+  initTikTokTask();
+  initAdTask();
+  initExclusiveAppTasks();
+  initReferrals();
+  initWithdrawals();
+  initOwnerSecurity();
+  renderAll();
+});
