@@ -1,6 +1,7 @@
 const CONFIG = {
   STORAGE_KEY: "one_habesha_coin_state_v2",
-  OWNER_PIN: "202PO",
+  OWNER_PIN: "2026",
+  BIRR_RATE: 3,
   TELEGRAM_CHANNEL_URL: "https://t.me/HABESHA_COIN_REWARD",
   TELEGRAM_CHANNEL_LABEL: "@HABESHA_COIN_REWARD",
   AD_DIRECT_LINK: "https://arwf.org/4/22fede62b839a34aba9d2a973e166aa9",
@@ -10,7 +11,14 @@ const CONFIG = {
   TIKTOK_MIN_SECONDS: 8,
   AD_WAIT_SECONDS: 10,
   EXCLUSIVE_APP_MIN_SECONDS: 12,
-  REWARDS: { DAILY_CHECKIN: 0.5, TELEGRAM_JOIN: 1.5, TIKTOK_FOLLOW: 2.0, AD_VIEW: 0.2, EXCLUSIVE_APP: 10.0 }
+  REWARDS: {
+    DAILY_CHECKIN: 0.5,
+    TELEGRAM_JOIN: 1.5,
+    TIKTOK_FOLLOW: 2.0,
+    AD_VIEW: 0.2,
+    EXCLUSIVE_APP: 10.0,
+    REFERRAL_BONUS: 1.0
+  }
 };
 
 function createDefaultState() {
@@ -18,6 +26,8 @@ function createDefaultState() {
     userId: `HBC-${Math.floor(1000 + Math.random() * 9000)}`,
     balance: 0,
     referrals: 0,
+    referralEarned: 0,
+    invitedBy: null,
     completedTasksCount: 0,
     lastCheckinDate: null,
     tgClaimed: false,
@@ -55,7 +65,20 @@ function showToast(msg) {
 
 function todayStr() { return new Date().toISOString().slice(0, 10); }
 function fmt(n) { return `${Number(n || 0).toFixed(2)} HBC`; }
+function fmtBirr(hbc) { return `${(Number(hbc || 0) * CONFIG.BIRR_RATE).toFixed(2)} ብር`; }
 function refLink() { return `${window.location.origin}${window.location.pathname}?ref=${encodeURIComponent(state.userId)}`; }
+
+function initReferralCapture() {
+  const params = new URLSearchParams(window.location.search);
+  const refCode = (params.get("ref") || "").trim();
+  if (refCode && refCode !== state.userId && !state.invitedBy) {
+    state.invitedBy = refCode;
+    state.referrals += 1;
+    state.referralEarned += CONFIG.REWARDS.REFERRAL_BONUS;
+    state.balance += CONFIG.REWARDS.REFERRAL_BONUS;
+    saveState();
+  }
+}
 
 function initNavigation() {
   const btns = document.querySelectorAll(".nav-btn");
@@ -269,9 +292,19 @@ function initOwner() {
 
 function renderAll() {
   const b = fmt(state.balance);
+  const birrStr = fmtBirr(state.balance);
+
   document.getElementById("headerBalanceText").textContent = b;
   document.getElementById("homeBalanceAmount").textContent = b;
+  document.getElementById("birrEquivalentText").textContent =
+    `ወደ ኢትዮጵያ ብር ሲቀየር፦ ${birrStr} (ETB) (1 HBC = ${CONFIG.BIRR_RATE}.00 ብር)`;
+
   document.getElementById("profileBalance").textContent = b;
+  document.getElementById("profileBirrValue").textContent = `${birrStr} (ETB)`;
+  document.getElementById("profileInvitedBy").textContent = state.invitedBy || "በቀጥታ የገባ";
+  document.getElementById("profileReferralEarned").textContent = fmt(state.referralEarned);
+  document.getElementById("profileTasksCount").textContent = state.completedTasksCount;
+
   document.getElementById("homeReferralCount").textContent = state.referrals;
   document.getElementById("referralCountText").textContent = state.referrals;
   document.getElementById("homeCompletedTasks").textContent = state.completedTasksCount;
@@ -311,7 +344,7 @@ function renderAll() {
   histEl.innerHTML = state.withdrawals.length
     ? state.withdrawals.map((w) => {
         const namePart = w.recipientName ? ` • ${w.recipientName}` : "";
-        return `<div class="history-item"><div><strong>${fmt(w.amount)}</strong> • ${w.method}${namePart}<div class="helper-text">${w.address}</div></div><span class="status-badge status-${w.status.toLowerCase()}">${w.status}</span></div>`;
+        return `<div class="history-item"><div><strong>${fmt(w.amount)}</strong> (${fmtBirr(w.amount)}) • ${w.method}${namePart}<div class="helper-text">${w.address}</div></div><span class="status-badge status-${w.status.toLowerCase()}">${w.status}</span></div>`;
       }).join("")
     : `<p class="helper-text">እስካሁን የማውጫ ጥያቄ የለም።</p>`;
 
@@ -319,7 +352,7 @@ function renderAll() {
   ownEl.innerHTML = state.withdrawals.length
     ? state.withdrawals.map((w) => {
         const nameLine = w.recipientName ? `<div class="helper-text">ስም: <strong>${w.recipientName}</strong></div>` : "";
-        return `<div class="history-item owner-item"><div><strong>${w.userId}</strong> • <strong>${fmt(w.amount)}</strong>${nameLine}<div class="helper-text">${w.method}: ${w.address} (${w.status})</div></div><div class="owner-actions"><button type="button" class="btn btn-small btn-approve" data-id="${w.id}" data-act="Approved">Approve</button><button type="button" class="btn btn-small btn-reject" data-id="${w.id}" data-act="Rejected">Reject</button></div></div>`;
+        return `<div class="history-item owner-item"><div><strong>${w.userId}</strong> • <strong>${fmt(w.amount)}</strong> (${fmtBirr(w.amount)})${nameLine}<div class="helper-text">${w.method}: ${w.address} (${w.status})</div></div><div class="owner-actions"><button type="button" class="btn btn-small btn-approve" data-id="${w.id}" data-act="Approved">Approve</button><button type="button" class="btn btn-small btn-reject" data-id="${w.id}" data-act="Rejected">Reject</button></div></div>`;
       }).join("")
     : `<p class="helper-text">ምንም ጥያቄ የለም።</p>`;
 
@@ -333,5 +366,10 @@ function renderAll() {
 }
 
 document.addEventListener("DOMContentLoaded", () => {
-  initNavigation(); initTasks(); initReferralsAndWallet(); initOwner(); renderAll();
+  initReferralCapture();
+  initNavigation();
+  initTasks();
+  initReferralsAndWallet();
+  initOwner();
+  renderAll();
 });
