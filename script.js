@@ -1,13 +1,22 @@
 const CONFIG = {
   STORAGE_KEY: "one_habesha_coin_state_v2",
   OWNER_PIN: "2026",
+  TELEGRAM_CHANNEL_URL: "https://t.me/HABESHA_COIN_REWARD",
+  TELEGRAM_CHANNEL_LABEL: "@HABESHA_COIN_REWARD",
   AD_DIRECT_LINK: "https://arwf.org/4/22fede62b839a34aba9d2a973e166aa9",
   EXCLUSIVE_APP_1_URL: "https://arwf.org/4/22fede62b839a34aba9d2a973e166aa9",
   EXCLUSIVE_APP_2_URL: "https://arwf.org/4/22fede62b839a34aba9d2a973e166aa9",
+  TG_MIN_SECONDS: 8,
   TIKTOK_MIN_SECONDS: 8,
   AD_WAIT_SECONDS: 10,
   EXCLUSIVE_APP_MIN_SECONDS: 12,
-  REWARDS: { DAILY_CHECKIN: 0.5, TIKTOK_FOLLOW: 2.0, AD_VIEW: 0.2, EXCLUSIVE_APP: 10.0 }
+  REWARDS: {
+    DAILY_CHECKIN: 0.5,
+    TELEGRAM_JOIN: 1.5,
+    TIKTOK_FOLLOW: 2.0,
+    AD_VIEW: 0.2,
+    EXCLUSIVE_APP: 10.0
+  }
 };
 
 function createDefaultState() {
@@ -17,6 +26,7 @@ function createDefaultState() {
     referrals: 0,
     completedTasksCount: 0,
     lastCheckinDate: null,
+    tgClaimed: false,
     tiktokClaimed: false,
     exclusiveAppCompleted: null,
     withdrawals: []
@@ -24,7 +34,7 @@ function createDefaultState() {
 }
 
 let state = loadState();
-let activeTimers = { tiktok: null, ad: null, app1: null, app2: null };
+let activeTimers = { tg: null, tiktok: null, ad: null, app1: null, app2: null };
 let secretTapCount = 0;
 let secretTapResetTimer = null;
 
@@ -78,13 +88,29 @@ function runCountdown(key, sec, statusEl, onDone) {
 }
 
 function initTasks() {
+  const tgOpenBtn = document.getElementById("tgOpenBtn");
+  tgOpenBtn.href = CONFIG.TELEGRAM_CHANNEL_URL;
+  document.getElementById("tgChannelTitle").textContent = `ቴሌግራም ቻናል ይቀላቀሉ (${CONFIG.TELEGRAM_CHANNEL_LABEL})`;
+
   document.getElementById("dailyCheckinBtn").addEventListener("click", () => {
     if (state.lastCheckinDate === todayStr()) return showToast("የዛሬ ቼክ-ኢን ተወስዷል።");
     state.lastCheckinDate = todayStr();
     state.balance += CONFIG.REWARDS.DAILY_CHECKIN;
     state.completedTasksCount += 1;
     saveState(); renderAll();
-    showToast("+0.50 HBC በራሱ ተጨምሯል!");
+    showToast(`+${CONFIG.REWARDS.DAILY_CHECKIN.toFixed(2)} HBC በራሱ ተጨምሯል!`);
+  });
+
+  tgOpenBtn.addEventListener("click", () => {
+    if (state.tgClaimed || activeTimers.tg) return;
+    runCountdown("tg", CONFIG.TG_MIN_SECONDS, document.getElementById("tgTaskStatus"), () => {
+      if (state.tgClaimed) return;
+      state.tgClaimed = true;
+      state.balance += CONFIG.REWARDS.TELEGRAM_JOIN;
+      state.completedTasksCount += 1;
+      saveState(); renderAll();
+      showToast(`+${CONFIG.REWARDS.TELEGRAM_JOIN.toFixed(2)} HBC በራሱ ተጨምሯል!`);
+    });
   });
 
   document.getElementById("tiktokOpenBtn").addEventListener("click", () => {
@@ -95,7 +121,7 @@ function initTasks() {
       state.balance += CONFIG.REWARDS.TIKTOK_FOLLOW;
       state.completedTasksCount += 1;
       saveState(); renderAll();
-      showToast("+2.00 HBC በራሱ ተጨምሯል!");
+      showToast(`+${CONFIG.REWARDS.TIKTOK_FOLLOW.toFixed(2)} HBC በራሱ ተጨምሯል!`);
     });
   });
 
@@ -108,7 +134,7 @@ function initTasks() {
       state.completedTasksCount += 1;
       saveState(); renderAll();
       st.textContent = "ተጠናቋል! እንደገና ለማየት ይጫኑ።";
-      showToast("+0.20 HBC በራሱ ተጨምሯል!");
+      showToast(`+${CONFIG.REWARDS.AD_VIEW.toFixed(2)} HBC በራሱ ተጨምሯል!`);
     });
   });
 
@@ -122,7 +148,7 @@ function initTasks() {
         state.balance += CONFIG.REWARDS.EXCLUSIVE_APP;
         state.completedTasksCount += 1;
         saveState(); renderAll();
-        showToast("+10.00 HBC በራሱ ተጨምሯል!");
+        showToast(`+${CONFIG.REWARDS.EXCLUSIVE_APP.toFixed(2)} HBC በራሱ ተጨምሯል!`);
       });
     });
   };
@@ -131,6 +157,19 @@ function initTasks() {
 }
 
 function initReferralsAndWallet() {
+  const methodSelect = document.getElementById("withdrawMethod");
+  const telebirrNameGroup = document.getElementById("telebirrNameGroup");
+  const telebirrNameInput = document.getElementById("telebirrFullName");
+
+  const syncTelebirrNameField = () => {
+    const isTelebirr = methodSelect.value === "Telebirr";
+    telebirrNameGroup.classList.toggle("hidden", !isTelebirr);
+    telebirrNameInput.required = isTelebirr;
+  };
+
+  methodSelect.addEventListener("change", syncTelebirrNameField);
+  syncTelebirrNameField();
+
   document.getElementById("copyRefBtn").addEventListener("click", async () => {
     try { await navigator.clipboard.writeText(refLink()); } catch {
       const inp = document.getElementById("referralLinkInput"); inp.select(); document.execCommand("copy");
@@ -149,14 +188,31 @@ function initReferralsAndWallet() {
 
   document.getElementById("withdrawForm").addEventListener("submit", (e) => {
     e.preventDefault();
-    const method = document.getElementById("withdrawMethod").value;
+    const method = methodSelect.value;
+    const recipientName = method === "Telebirr" ? telebirrNameInput.value.trim() : "";
     const address = document.getElementById("withdrawAddress").value.trim();
     const amount = parseFloat(document.getElementById("withdrawAmount").value);
+
+    if (method === "Telebirr" && !recipientName) {
+      return showToast("እባክዎ የቴሌብር ተቀባይ ሙሉ ስም ያስገቡ።");
+    }
     if (!address || isNaN(amount) || amount <= 0) return showToast("ትክክለኛ መረጃ ያስገቡ።");
     if (amount > state.balance) return showToast("በቂ ቀሪ ሂሳብ የለዎትም።");
+
     state.balance -= amount;
-    state.withdrawals.unshift({ id: `WD-${Date.now()}`, userId: state.userId, method, address, amount, status: "Pending" });
-    saveState(); e.target.reset(); renderAll();
+    state.withdrawals.unshift({
+      id: `WD-${Date.now()}`,
+      userId: state.userId,
+      method,
+      recipientName,
+      address,
+      amount,
+      status: "Pending"
+    });
+    saveState();
+    e.target.reset();
+    syncTelebirrNameField();
+    renderAll();
     showToast("ጥያቄዎ ተልኳል (Pending)።");
   });
 }
@@ -164,17 +220,49 @@ function initReferralsAndWallet() {
 function initOwner() {
   const uidEl = document.getElementById("profileUserId");
   const panel = document.getElementById("ownerPanelSection");
+  const modal = document.getElementById("ownerLoginModal");
+  const loginForm = document.getElementById("ownerLoginForm");
+  const pinInput = document.getElementById("ownerPinInput");
+  const cancelBtn = document.getElementById("cancelOwnerLoginBtn");
+
+  const openLoginBox = () => {
+    pinInput.value = "";
+    modal.classList.remove("hidden");
+    setTimeout(() => pinInput.focus(), 50);
+  };
+
+  const closeLoginBox = () => {
+    modal.classList.add("hidden");
+    pinInput.value = "";
+  };
+
   uidEl.addEventListener("click", () => {
     secretTapCount += 1;
     clearTimeout(secretTapResetTimer);
     secretTapResetTimer = setTimeout(() => { secretTapCount = 0; }, 2000);
     if (secretTapCount >= 5) {
       secretTapCount = 0;
-      const pin = prompt("Owner PIN:");
-      if (pin === CONFIG.OWNER_PIN) { panel.classList.remove("hidden"); renderAll(); showToast("Owner Setting ተከፍቷል።"); }
-      else if (pin !== null) showToast("የተሳሳተ PIN!");
+      openLoginBox();
     }
   });
+
+  cancelBtn.addEventListener("click", closeLoginBox);
+  modal.addEventListener("click", (e) => {
+    if (e.target === modal) closeLoginBox();
+  });
+
+  loginForm.addEventListener("submit", (e) => {
+    e.preventDefault();
+    if (pinInput.value.trim() === CONFIG.OWNER_PIN) {
+      closeLoginBox();
+      panel.classList.remove("hidden");
+      renderAll();
+      showToast("Owner Setting ተከፍቷል።");
+    } else {
+      showToast("የተሳሳተ PIN!");
+    }
+  });
+
   document.getElementById("closeOwnerPanelBtn").addEventListener("click", () => panel.classList.add("hidden"));
   document.getElementById("ownerResetDataBtn").addEventListener("click", () => {
     if (!confirm("ወደ 0 ሪሴት ይደረግ?")) return;
@@ -201,6 +289,12 @@ function renderAll() {
   chkBtn.disabled = state.lastCheckinDate === todayStr();
   chkSt.textContent = chkBtn.disabled ? "የዛሬ ቼክ-ኢን ተጠናቋል።" : "ዛሬ ቼክ-ኢን ማድረግ ይችላሉ";
 
+  const tgBtn = document.getElementById("tgOpenBtn");
+  if (state.tgClaimed) {
+    tgBtn.textContent = "ተጠናቋል ✓ (+1.50 HBC)";
+    document.getElementById("tgTaskStatus").textContent = "ተጠናቋል — +1.50 HBC ተጨምሯል።";
+  }
+
   const ttBtn = document.getElementById("tiktokOpenBtn");
   if (state.tiktokClaimed) {
     ttBtn.textContent = "ተጠናቋል ✓ (+2.00 HBC)";
@@ -221,12 +315,18 @@ function renderAll() {
 
   const histEl = document.getElementById("withdrawHistoryList");
   histEl.innerHTML = state.withdrawals.length
-    ? state.withdrawals.map((w) => `<div class="history-item"><div><strong>${fmt(w.amount)}</strong> • ${w.method}<div class="helper-text">${w.address}</div></div><span class="status-badge status-${w.status.toLowerCase()}">${w.status}</span></div>`).join("")
+    ? state.withdrawals.map((w) => {
+        const namePart = w.recipientName ? ` • ${w.recipientName}` : "";
+        return `<div class="history-item"><div><strong>${fmt(w.amount)}</strong> • ${w.method}${namePart}<div class="helper-text">${w.address}</div></div><span class="status-badge status-${w.status.toLowerCase()}">${w.status}</span></div>`;
+      }).join("")
     : `<p class="helper-text">እስካሁን የማውጫ ጥያቄ የለም።</p>`;
 
   const ownEl = document.getElementById("ownerWithdrawalsList");
   ownEl.innerHTML = state.withdrawals.length
-    ? state.withdrawals.map((w) => `<div class="history-item owner-item"><div><strong>${w.userId}</strong> • <strong>${fmt(w.amount)}</strong><div class="helper-text">${w.method}: ${w.address} (${w.status})</div></div><div class="owner-actions"><button type="button" class="btn btn-small btn-approve" data-id="${w.id}" data-act="Approved">Approve</button><button type="button" class="btn btn-small btn-reject" data-id="${w.id}" data-act="Rejected">Reject</button></div></div>`).join("")
+    ? state.withdrawals.map((w) => {
+        const nameLine = w.recipientName ? `<div class="helper-text">ስም: <strong>${w.recipientName}</strong></div>` : "";
+        return `<div class="history-item owner-item"><div><strong>${w.userId}</strong> • <strong>${fmt(w.amount)}</strong>${nameLine}<div class="helper-text">${w.method}: ${w.address} (${w.status})</div></div><div class="owner-actions"><button type="button" class="btn btn-small btn-approve" data-id="${w.id}" data-act="Approved">Approve</button><button type="button" class="btn btn-small btn-reject" data-id="${w.id}" data-act="Rejected">Reject</button></div></div>`;
+      }).join("")
     : `<p class="helper-text">ምንም ጥያቄ የለም።</p>`;
 
   ownEl.querySelectorAll("button[data-id]").forEach((btn) => btn.addEventListener("click", () => {
