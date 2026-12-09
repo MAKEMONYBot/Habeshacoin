@@ -23,7 +23,7 @@ html, body { background: radial-gradient(circle at top, #131d33 0%, var(--bg) 65
 .flex-1 { flex: 1; }
 .helper-text { font-size: 0.82rem; color: var(--muted); line-height: 1.4; }
 
-.app-container { max-width: 440px; min-height: 100vh; margin: 0 auto; padding-bottom: 84px; background: rgba(8, 12, 20, 0.75); }
+.app-container { width: 100%; max-width: 480px; min-height: 100vh; margin: 0 auto; padding-bottom: 84px; background: rgba(8, 12, 20, 0.75); }
 .top-header { position: sticky; top: 0; z-index: 30; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 14px 16px; background: rgba(10, 15, 26, 0.9); backdrop-filter: blur(14px); border-bottom: 1px solid var(--border); }
 .brand-wrap { display: flex; align-items: center; gap: 10px; }
 .logo-circle { width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: 0.8rem; color: #111827; background: linear-gradient(135deg, var(--gold-b), #d97706); }
@@ -83,11 +83,55 @@ html, body { background: radial-gradient(circle at top, #131d33 0%, var(--bg) 65
 .owner-card { border-color: rgba(59, 130, 246, 0.45); background: linear-gradient(160deg, #16233b, #0d1424); }
 .owner-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
 
-.bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; width: 100%; height: 64px; display: flex; align-items: center; justify-content: space-between; padding: 0 20px; background: rgba(10, 15, 26, 0.96); backdrop-filter: blur(16px); border-top: 1px solid var(--border); z-index: 40; }
-.nav-btn { background: transparent; border: none; color: var(--muted); font-size: 0.76rem; font-weight: 600; cursor: pointer; position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-width: 70px; transition: color 0.15s ease; }
-.nav-btn:first-child { align-items: flex-start; min-width: auto; }
-.nav-btn:last-child { align-items: flex-end; min-width: auto; }
-.nav-btn.active { color: var(--gold-b); font-weight: 700; }
-.nav-btn.active::after { content: ""; position: absolute; top: -8px; left: 0; right: 0; height: 3px; border-radius: 999px; background: linear-gradient(90deg, var(--gold), var(--gold-b)); }
+/* Phone Home / Back style 3-button dock */
+.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  width: 100%;
+  height: 62px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 24px;
+  background: rgba(10, 15, 26, 0.97);
+  backdrop-filter: blur(16px);
+  border-top: 1px solid var(--border);
+  z-index: 40;
+}
+
+.nav-btn {
+  background: transparent;
+  border: none;
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 700;
+  cursor: pointer;
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 6px 12px;
+  border-radius: 12px;
+  transition: color 0.15s ease, background 0.15s ease;
+}
+
+.nav-btn.active {
+  color: var(--gold-b);
+  background: rgba(245, 158, 11, 0.12);
+}
+
+.nav-btn.active::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  width: 22px;
+  height: 3px;
+  border-radius: 999px;
+  background: var(--gold-b);
+}
 
 .toast { position: fixed; bottom: 76px; left: 50%; transform: translateX(-50%); max-width: 390px; width: calc(100% - 32px); padding: 11px 16px; border-radius: 12px; background: #1e293b; color: var(--text); border: 1px solid rgba(251, 191, 36, 0.45); font-size: 0.84rem; font-weight: 600; text-align: center; z-index: 60; }
