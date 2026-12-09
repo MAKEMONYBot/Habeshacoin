@@ -1,8 +1,13 @@
 const CONFIG = {
   STORAGE_KEY: "one_habesha_coin_state_v1",
   OWNER_PIN: "2026",
+  TIKTOK_URL: "https://www.tiktok.com/@mrabdu.ai",
   AD_DIRECT_LINK: "https://arwf.org/4/22fede62b839a34aba9d2a973e166aa9",
+  EXCLUSIVE_APP_1_URL: "https://arwf.org/4/22fede62b839a34aba9d2a973e166aa9",
+  EXCLUSIVE_APP_2_URL: "https://arwf.org/4/22fede62b839a34aba9d2a973e166aa9",
+  TIKTOK_MIN_SECONDS: 8,
   AD_WAIT_SECONDS: 10,
+  EXCLUSIVE_APP_MIN_SECONDS: 12,
   REWARDS: {
     DAILY_CHECKIN: 0.5,
     TIKTOK_FOLLOW: 2.0,
@@ -20,7 +25,6 @@ function createDefaultState() {
     referrals: 0,
     completedTasksCount: 0,
     lastCheckinDate: null,
-    tiktokOpened: false,
     tiktokClaimed: false,
     exclusiveAppCompleted: null,
     withdrawals: []
@@ -28,9 +32,25 @@ function createDefaultState() {
 }
 
 let state = loadState();
-let adCountdownTimer = null;
-let adSecondsLeft = 0;
-let adReadyToClaim = false;
+
+// Active verification trackers (in-memory)
+let tiktokTracker = {
+  openedAt: null,
+  verifiedReady: false,
+  timer: null
+};
+
+let adTracker = {
+  timer: null,
+  secondsLeft: 0,
+  readyToClaim: false
+};
+
+let appTracker = {
+  app1: { openedAt: null, verifiedReady: false, timer: null },
+  app2: { openedAt: null, verifiedReady: false, timer: null }
+};
+
 let secretTapCount = 0;
 let secretTapResetTimer = null;
 
@@ -61,7 +81,7 @@ function showToast(message) {
   clearTimeout(showToast._timer);
   showToast._timer = setTimeout(() => {
     toast.classList.add("hidden");
-  }, 2800);
+  }, 3000);
 }
 
 function getTodayString() {
@@ -111,14 +131,51 @@ function initDailyCheckin() {
   });
 }
 
-/* ---------------- TikTok Task (@mrabdu.ai = +2 HBC) ---------------- */
+/* ---------------- Verified TikTok Task (@mrabdu.ai = +2 HBC) ---------------- */
+function startExternalVerification(tracker, requiredSeconds, statusElId, claimBtnId, readyMessage) {
+  const statusEl = document.getElementById(statusElId);
+  const claimBtn = document.getElementById(claimBtnId);
+
+  tracker.openedAt = Date.now();
+  tracker.verifiedReady = false;
+  if (claimBtn) claimBtn.disabled = true;
+  clearInterval(tracker.timer);
+
+  const updateProgress = () => {
+    const elapsedSeconds = Math.floor((Date.now() - tracker.openedAt) / 1000);
+    const remaining = requiredSeconds - elapsedSeconds;
+
+    if (remaining > 0) {
+      if (statusEl) {
+        statusEl.textContent = `እየተረጋገጠ ነው... ቢያንስ ${remaining} ሰከንድ ቆይተው ይመለሱ።`;
+      }
+    } else {
+      clearInterval(tracker.timer);
+      tracker.verifiedReady = true;
+      if (claimBtn) claimBtn.disabled = false;
+      if (statusEl) {
+        statusEl.textContent = readyMessage;
+      }
+    }
+  };
+
+  updateProgress();
+  tracker.timer = setInterval(updateProgress, 1000);
+}
+
 function initTikTokTask() {
   const openBtn = document.getElementById("tiktokOpenBtn");
   const claimBtn = document.getElementById("tiktokClaimBtn");
 
   openBtn.addEventListener("click", () => {
-    state.tiktokOpened = true;
-    saveState();
+    if (state.tiktokClaimed) return;
+    startExternalVerification(
+      tiktokTracker,
+      CONFIG.TIKTOK_MIN_SECONDS,
+      "tiktokTaskStatus",
+      "tiktokClaimBtn",
+      "ጊዜው ተጠናቋል! ፎሎ ማድረግዎን ካረጋገጡ 'ቬሪፋይ & ተቀበል' ይጫኑ።"
+    );
   });
 
   claimBtn.addEventListener("click", () => {
@@ -126,16 +183,27 @@ function initTikTokTask() {
       showToast("የTikTok ታስክ ሽልማት አስቀድሞ ተወስዷል።");
       return;
     }
-    if (!state.tiktokOpened) {
-      showToast("መጀመሪያ 'TikTok ክፈት' ብለው አካውንቱን ፎሎ ያድርጉ።");
+    if (!tiktokTracker.openedAt) {
+      showToast("መጀመሪያ 'TikTok ክፈት' ብለው አካውንቱን ይክፈቱ።");
       return;
     }
+    if (!tiktokTracker.verifiedReady) {
+      showToast(`እባክዎ ቢያንስ ${CONFIG.TIKTOK_MIN_SECONDS} ሰከንድ ቆይተው ይመለሱ።`);
+      return;
+    }
+
+    const confirmed = confirm("የ @mrabdu.ai ቲክቶክ አካውንትን ፎሎ አድርገዋል?");
+    if (!confirmed) {
+      showToast("ፎሎ ካደረጉ በኋላ እንደገና ቬሪፋይ ያድርጉ።");
+      return;
+    }
+
     state.tiktokClaimed = true;
     state.balance += CONFIG.REWARDS.TIKTOK_FOLLOW;
     state.completedTasksCount += 1;
     saveState();
     renderAll();
-    showToast(`+${CONFIG.REWARDS.TIKTOK_FOLLOW.toFixed(2)} HBC ተሰጥቶዎታል!`);
+    showToast(`+${CONFIG.REWARDS.TIKTOK_FOLLOW.toFixed(2)} HBC ቬሪፋይ ተደርጎ ተሰጥቶዎታል!`);
   });
 }
 
@@ -148,19 +216,19 @@ function initAdTask() {
   openAdBtn.addEventListener("click", () => {
     window.open(CONFIG.AD_DIRECT_LINK, "_blank", "noopener,noreferrer");
 
-    adReadyToClaim = false;
+    adTracker.readyToClaim = false;
     claimAdBtn.disabled = true;
-    adSecondsLeft = CONFIG.AD_WAIT_SECONDS;
-    statusEl.textContent = `እባክዎ ${adSecondsLeft} ሰከንድ ይጠብቁ...`;
+    adTracker.secondsLeft = CONFIG.AD_WAIT_SECONDS;
+    statusEl.textContent = `እባክዎ ${adTracker.secondsLeft} ሰከንድ ይጠብቁ...`;
 
-    clearInterval(adCountdownTimer);
-    adCountdownTimer = setInterval(() => {
-      adSecondsLeft -= 1;
-      if (adSecondsLeft > 0) {
-        statusEl.textContent = `እባክዎ ${adSecondsLeft} ሰከንድ ይጠብቁ...`;
+    clearInterval(adTracker.timer);
+    adTracker.timer = setInterval(() => {
+      adTracker.secondsLeft -= 1;
+      if (adTracker.secondsLeft > 0) {
+        statusEl.textContent = `እባክዎ ${adTracker.secondsLeft} ሰከንድ ይጠብቁ...`;
       } else {
-        clearInterval(adCountdownTimer);
-        adReadyToClaim = true;
+        clearInterval(adTracker.timer);
+        adTracker.readyToClaim = true;
         claimAdBtn.disabled = false;
         statusEl.textContent = "ዝግጁ ነው! ሽልማትዎን ይቀበሉ።";
       }
@@ -168,11 +236,11 @@ function initAdTask() {
   });
 
   claimAdBtn.addEventListener("click", () => {
-    if (!adReadyToClaim) {
+    if (!adTracker.readyToClaim) {
       showToast("እባክዎ 10 ሰከንድ ይጠብቁ።");
       return;
     }
-    adReadyToClaim = false;
+    adTracker.readyToClaim = false;
     claimAdBtn.disabled = true;
     statusEl.textContent = "ሽልማት ተወስዷል። እንደገና ለማየት 'ማስታወቂያ ክፈት' ይጫኑ።";
 
@@ -184,27 +252,71 @@ function initAdTask() {
   });
 }
 
-/* ---------------- Exclusive App Tasks ---------------- */
-function completeExclusiveApp(choice) {
-  if (state.exclusiveAppCompleted) {
-    showToast("አስቀድመው አንድ የአፕሊኬሽን ታስክ አጠናቀዋል።");
-    return;
-  }
-  state.exclusiveAppCompleted = choice;
-  state.balance += CONFIG.REWARDS.EXCLUSIVE_APP;
-  state.completedTasksCount += 1;
-  saveState();
-  renderAll();
-  showToast(`+${CONFIG.REWARDS.EXCLUSIVE_APP.toFixed(2)} HBC ሽልማት ተጨምሯል!`);
+/* ---------------- Verified Exclusive App Tasks ---------------- */
+function bindExclusiveApp(appKey, url, openBtnId, claimBtnId, statusId) {
+  const openBtn = document.getElementById(openBtnId);
+  const claimBtn = document.getElementById(claimBtnId);
+  const tracker = appTracker[appKey];
+
+  openBtn.addEventListener("click", () => {
+    if (state.exclusiveAppCompleted) {
+      showToast("አስቀድመው አንድ የአፕሊኬሽን ታስክ አጠናቀዋል።");
+      return;
+    }
+    window.open(url, "_blank", "noopener,noreferrer");
+    startExternalVerification(
+      tracker,
+      CONFIG.EXCLUSIVE_APP_MIN_SECONDS,
+      statusId,
+      claimBtnId,
+      "ጊዜው ተጠናቋል! አፕሊኬሽኑን ከከፈቱ/ካወረዱ 'ቬሪፋይ አድርግ' ይጫኑ።"
+    );
+  });
+
+  claimBtn.addEventListener("click", () => {
+    if (state.exclusiveAppCompleted) {
+      showToast("አስቀድመው አንድ የአፕሊኬሽን ታስክ አጠናቀዋል።");
+      return;
+    }
+    if (!tracker.openedAt) {
+      showToast("መጀመሪያ 'አፕ ክፈት' ብለው ሊንኩን ይክፈቱ።");
+      return;
+    }
+    if (!tracker.verifiedReady) {
+      showToast(`እባክዎ ቢያንስ ${CONFIG.EXCLUSIVE_APP_MIN_SECONDS} ሰከንድ ቆይተው ይመለሱ።`);
+      return;
+    }
+
+    const confirmed = confirm("አፕሊኬሽኑን ከፍተው ማጠናቀቅዎን ያረጋግጣሉ?");
+    if (!confirmed) {
+      showToast("ታስኩን ካጠናቀቁ በኋላ እንደገና ቬሪፋይ ያድርጉ።");
+      return;
+    }
+
+    state.exclusiveAppCompleted = appKey;
+    state.balance += CONFIG.REWARDS.EXCLUSIVE_APP;
+    state.completedTasksCount += 1;
+    saveState();
+    renderAll();
+    showToast(`+${CONFIG.REWARDS.EXCLUSIVE_APP.toFixed(2)} HBC ቬሪፋይ ተደርጎ ተጨምሯል!`);
+  });
 }
 
 function initExclusiveAppTasks() {
-  document.getElementById("completeAppTask1Btn").addEventListener("click", () => {
-    completeExclusiveApp("app1");
-  });
-  document.getElementById("completeAppTask2Btn").addEventListener("click", () => {
-    completeExclusiveApp("app2");
-  });
+  bindExclusiveApp(
+    "app1",
+    CONFIG.EXCLUSIVE_APP_1_URL,
+    "openAppTask1Btn",
+    "completeAppTask1Btn",
+    "appTask1Status"
+  );
+  bindExclusiveApp(
+    "app2",
+    CONFIG.EXCLUSIVE_APP_2_URL,
+    "openAppTask2Btn",
+    "completeAppTask2Btn",
+    "appTask2Status"
+  );
 }
 
 /* ---------------- Referrals (Copy & Share) ---------------- */
@@ -422,26 +534,48 @@ function renderAll() {
   }
 
   const tiktokClaimBtn = document.getElementById("tiktokClaimBtn");
+  const tiktokStatus = document.getElementById("tiktokTaskStatus");
   if (state.tiktokClaimed) {
     tiktokClaimBtn.disabled = true;
     tiktokClaimBtn.textContent = "ተወስዷል ✓";
-  } else {
-    tiktokClaimBtn.disabled = false;
+    if (tiktokStatus) tiktokStatus.textContent = "ቬሪፋይ ተደርጓል — +2.00 HBC ተሰጥቷል።";
+  } else if (!tiktokTracker.verifiedReady) {
+    tiktokClaimBtn.disabled = true;
     tiktokClaimBtn.textContent = "ቬሪፋይ & ተቀበል";
   }
 
-  const app1Btn = document.getElementById("completeAppTask1Btn");
-  const app2Btn = document.getElementById("completeAppTask2Btn");
+  const open1 = document.getElementById("openAppTask1Btn");
+  const claim1 = document.getElementById("completeAppTask1Btn");
+  const status1 = document.getElementById("appTask1Status");
+  const open2 = document.getElementById("openAppTask2Btn");
+  const claim2 = document.getElementById("completeAppTask2Btn");
+  const status2 = document.getElementById("appTask2Status");
+
   if (state.exclusiveAppCompleted === "app1") {
-    app1Btn.disabled = true;
-    app1Btn.textContent = "ተጠናቋል ✓";
-    app2Btn.disabled = true;
-    app2Btn.textContent = "ተዘግቷል";
+    open1.disabled = true;
+    claim1.disabled = true;
+    claim1.textContent = "ተጠናቋል ✓";
+    if (status1) status1.textContent = "ቬሪፋይ ተደርጓል — +10.00 HBC ተሰጥቷል።";
+
+    open2.disabled = true;
+    claim2.disabled = true;
+    claim2.textContent = "ተዘግቷል";
+    if (status2) status2.textContent = "አማራጭ 1 ስለተጠናቀቀ ይህ ተዘግቷል።";
   } else if (state.exclusiveAppCompleted === "app2") {
-    app1Btn.disabled = true;
-    app1Btn.textContent = "ተዘግቷል";
-    app2Btn.disabled = true;
-    app2Btn.textContent = "ተጠናቋል ✓";
+    open1.disabled = true;
+    claim1.disabled = true;
+    claim1.textContent = "ተዘግቷል";
+    if (status1) status1.textContent = "አማራጭ 2 ስለተጠናቀቀ ይህ ተዘግቷል።";
+
+    open2.disabled = true;
+    claim2.disabled = true;
+    claim2.textContent = "ተጠናቋል ✓";
+    if (status2) status2.textContent = "ቬሪፋይ ተደርጓል — +10.00 HBC ተሰጥቷል።";
+  } else {
+    open1.disabled = false;
+    open2.disabled = false;
+    if (!appTracker.app1.verifiedReady) claim1.disabled = true;
+    if (!appTracker.app2.verifiedReady) claim2.disabled = true;
   }
 
   renderWithdrawHistory();
