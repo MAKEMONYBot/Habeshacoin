@@ -1,6 +1,6 @@
 const CONFIG = {
   STORAGE_KEY: "one_habesha_coin_state_v2",
-  OWNER_PIN: "2026",
+  OWNER_PIN: "202PO",
   TELEGRAM_CHANNEL_URL: "https://t.me/HABESHA_COIN_REWARD",
   TELEGRAM_CHANNEL_LABEL: "@HABESHA_COIN_REWARD",
   AD_DIRECT_LINK: "https://arwf.org/4/22fede62b839a34aba9d2a973e166aa9",
@@ -10,13 +10,7 @@ const CONFIG = {
   TIKTOK_MIN_SECONDS: 8,
   AD_WAIT_SECONDS: 10,
   EXCLUSIVE_APP_MIN_SECONDS: 12,
-  REWARDS: {
-    DAILY_CHECKIN: 0.5,
-    TELEGRAM_JOIN: 1.5,
-    TIKTOK_FOLLOW: 2.0,
-    AD_VIEW: 0.2,
-    EXCLUSIVE_APP: 10.0
-  }
+  REWARDS: { DAILY_CHECKIN: 0.5, TELEGRAM_JOIN: 1.5, TIKTOK_FOLLOW: 2.0, AD_VIEW: 0.2, EXCLUSIVE_APP: 10.0 }
 };
 
 function createDefaultState() {
@@ -98,7 +92,7 @@ function initTasks() {
     state.balance += CONFIG.REWARDS.DAILY_CHECKIN;
     state.completedTasksCount += 1;
     saveState(); renderAll();
-    showToast(`+${CONFIG.REWARDS.DAILY_CHECKIN.toFixed(2)} HBC በራሱ ተጨምሯል!`);
+    showToast("+0.50 HBC በራሱ ተጨምሯል!");
   });
 
   tgOpenBtn.addEventListener("click", () => {
@@ -109,7 +103,7 @@ function initTasks() {
       state.balance += CONFIG.REWARDS.TELEGRAM_JOIN;
       state.completedTasksCount += 1;
       saveState(); renderAll();
-      showToast(`+${CONFIG.REWARDS.TELEGRAM_JOIN.toFixed(2)} HBC በራሱ ተጨምሯል!`);
+      showToast("+1.50 HBC በራሱ ተጨምሯል!");
     });
   });
 
@@ -121,7 +115,7 @@ function initTasks() {
       state.balance += CONFIG.REWARDS.TIKTOK_FOLLOW;
       state.completedTasksCount += 1;
       saveState(); renderAll();
-      showToast(`+${CONFIG.REWARDS.TIKTOK_FOLLOW.toFixed(2)} HBC በራሱ ተጨምሯል!`);
+      showToast("+2.00 HBC በራሱ ተጨምሯል!");
     });
   });
 
@@ -134,7 +128,7 @@ function initTasks() {
       state.completedTasksCount += 1;
       saveState(); renderAll();
       st.textContent = "ተጠናቋል! እንደገና ለማየት ይጫኑ።";
-      showToast(`+${CONFIG.REWARDS.AD_VIEW.toFixed(2)} HBC በራሱ ተጨምሯል!`);
+      showToast("+0.20 HBC በራሱ ተጨምሯል!");
     });
   });
 
@@ -148,7 +142,7 @@ function initTasks() {
         state.balance += CONFIG.REWARDS.EXCLUSIVE_APP;
         state.completedTasksCount += 1;
         saveState(); renderAll();
-        showToast(`+${CONFIG.REWARDS.EXCLUSIVE_APP.toFixed(2)} HBC በራሱ ተጨምሯል!`);
+        showToast("+10.00 HBC በራሱ ተጨምሯል!");
       });
     });
   };
