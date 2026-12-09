@@ -41,7 +41,7 @@
 
     <!-- Main Tab Views -->
     <main class="main-content">
-      <!-- 1. HOME TAB (Default Active) -->
+      <!-- 1. HOME TAB -->
       <section id="tab-home" class="tab-view active">
         <div class="card hero-balance-card">
           <div class="card-label">ጠቅላላ ቀሪ ሂሳብ (Balance)</div>
@@ -123,9 +123,17 @@
             <div class="task-info">
               <h3>TikTok ፎሎ ያድርጉ (@mrabdu.ai)</h3>
               <p id="tiktokTaskStatus">
-                መጀመሪያ "TikTok ክፈት" ይጫኑ፤ ፎሎ አድርገው ቢያንስ 8 ሰከንድ ቆይተው ሲመለሱ ያረጋግጡ።
+                1) "TikTok ክፈት" ይጫኑ • 2) ፎሎ አድርገው 8 ሰከንድ ይቆዩ • 3) የማረጋገጫ ኮድ <strong>HBC-2026</strong> አስገብተው ቬሪፋይ ያድርጉ።
               </p>
               <span class="reward-badge">+2.00 HBC</span>
+            </div>
+            <div class="form-group">
+              <input
+                type="text"
+                id="tiktokVerifyCodeInput"
+                placeholder="የማረጋገጫ ኮድ ያስገቡ (HBC-2026)"
+                autocomplete="off"
+              />
             </div>
             <div class="task-actions">
               <a
@@ -147,7 +155,7 @@
         <div class="card">
           <h2 class="section-title">የማስታወቂያ ታስክ (Direct Link)</h2>
           <p class="helper-text mb-12">
-            ከታች ያለውን በተን ተጭነው ማስታወቂያውን ይክፈቱ እና <strong>10 ሰከንድ</strong> ቆይተው ሲመለሱ ሽልማት ያግኙ።
+            ማስታወቂያውን ይክፈቱ እና <strong>10 ሰከንድ</strong> ቆይተው ሲመለሱ ሽልማት ይቀበሉ።
           </p>
           <div class="task-item">
             <div class="task-info">
@@ -169,14 +177,22 @@
         <div class="card">
           <h2 class="section-title">ልዩ የአፕሊኬሽን ታስኮች (Exclusive)</h2>
           <p class="helper-text mb-12">
-            ከሁለቱ አንዱን ብቻ ይስሩ — መጀመሪያ <strong>"አፕ ክፈት"</strong> ብለው ቢያንስ <strong>12 ሰከንድ</strong> ቆይተው ሲመለሱ <strong>"ቬሪፋይ አድርግ"</strong> ይጫኑ።
+            ከሁለቱ አንዱን ብቻ ይስሩ — ሊንኩን ከፍተው <strong>12 ሰከንድ</strong> ከቆዩ በኋላ ኮድ <strong>APP-10</strong> አስገብተው ቬሪፋይ ያድርጉ።
           </p>
 
           <div class="task-item" id="appTaskCard1">
             <div class="task-info">
               <h3>አማራጭ 1፦ አፕሊኬሽን ያውርዱና ይሞክሩ</h3>
-              <p id="appTask1Status">ሊንኩን ከፍተው 12 ሰከንድ ከቆዩ በኋላ ቬሪፋይ ያድርጉ።</p>
+              <p id="appTask1Status">ሊንኩን ከፍተው 12 ሰከንድ ይቆዩ፤ ከዚያ ኮድ APP-10 አስገብተው ቬሪፋይ ያድርጉ።</p>
               <span class="reward-badge">+10.00 HBC</span>
+            </div>
+            <div class="form-group">
+              <input
+                type="text"
+                id="appTask1CodeInput"
+                placeholder="የማረጋገጫ ኮድ ያስገቡ (APP-10)"
+                autocomplete="off"
+              />
             </div>
             <div class="task-actions">
               <button type="button" class="btn btn-secondary" id="openAppTask1Btn">
@@ -191,8 +207,16 @@
           <div class="task-item mt-12" id="appTaskCard2">
             <div class="task-info">
               <h3>አማራጭ 2፦ ሁለተኛ አፕሊኬሽን ይሞክሩ</h3>
-              <p id="appTask2Status">ሊንኩን ከፍተው 12 ሰከንድ ከቆዩ በኋላ ቬሪፋይ ያድርጉ።</p>
+              <p id="appTask2Status">ሊንኩን ከፍተው 12 ሰከንድ ይቆዩ፤ ከዚያ ኮድ APP-10 አስገብተው ቬሪፋይ ያድርጉ።</p>
               <span class="reward-badge">+10.00 HBC</span>
+            </div>
+            <div class="form-group">
+              <input
+                type="text"
+                id="appTask2CodeInput"
+                placeholder="የማረጋገጫ ኮድ ያስገቡ (APP-10)"
+                autocomplete="off"
+              />
             </div>
             <div class="task-actions">
               <button type="button" class="btn btn-secondary" id="openAppTask2Btn">
@@ -223,12 +247,17 @@
           </p>
         </div>
 
-        <!-- OWNER PANEL (Hidden until 5 taps + PIN 2026) -->
+        <!-- OWNER PANEL & SETTINGS (Hidden until 5 taps + PIN 2026) -->
         <section id="ownerPanelSection" class="card owner-card hidden">
           <div class="owner-header">
-            <h2 class="section-title">Owner Dashboard</h2>
+            <h2 class="section-title">Owner Setting &amp; Dashboard</h2>
             <button type="button" class="btn btn-small btn-secondary" id="closeOwnerPanelBtn">
               ዝጋ
+            </button>
+          </div>
+          <div class="btn-row mb-12">
+            <button type="button" class="btn btn-small btn-reject" id="ownerResetDataBtn">
+              ዳታ ሪሴት አድርግ (Reset 0)
             </button>
           </div>
           <div id="ownerWithdrawalsList" class="history-list">
@@ -238,7 +267,7 @@
       </section>
     </main>
 
-    <!-- Bottom Navigation (3 Items Only: ሆም, ታስክ, ፕሮፋይል) -->
+    <!-- Bottom Navigation: ሆም (Left), ታስክ (Center), ፕሮፋይል (Right) -->
     <nav class="bottom-nav" aria-label="Main Navigation">
       <button type="button" class="nav-btn active" data-tab="tab-home">
         <span class="nav-icon" aria-hidden="true">🏠</span>
