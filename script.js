@@ -22,7 +22,7 @@ function createDefaultState() {
     lastCheckinDate: null,
     tiktokOpened: false,
     tiktokClaimed: false,
-    exclusiveAppCompleted: null, // "app1" | "app2" | null
+    exclusiveAppCompleted: null,
     withdrawals: []
   };
 }
