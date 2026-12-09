@@ -2,198 +2,271 @@
 <html lang="am">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>One Habesha Coin (HBC)</title>
   <link rel="stylesheet" href="./style.css" />
 </head>
 <body>
-
   <div class="app-container">
-    <!-- VPN Warning Banner -->
-    <div id="vpnBanner" class="vpn-banner">
-      ⚠️ <strong>ማስጠንቀቂያ (VPN ተገኝቷል)፦</strong> በዚህ ፕላትፎርም ላይ VPN መጠቀም በጥብቅ የተከለከለ ነው። እባክዎ ሽልማት ለመሰብሰብ VPN ያጥፉ!
-    </div>
-
-    <!-- Header -->
-    <header>
-      <div class="logo">🪙 One Habesha Coin</div>
-      <div class="rate-badge">1 HBC = 3 ብር</div>
+    <!-- Top Header -->
+    <header class="top-header">
+      <div class="brand-wrap">
+        <div class="logo-circle">HBC</div>
+        <div>
+          <h1 class="app-title">One Habesha Coin</h1>
+          <p class="app-subtitle">Earn • Invite • Withdraw</p>
+        </div>
+      </div>
+      <div class="balance-pill" id="headerBalancePill">
+        <span class="coin-dot">●</span>
+        <span id="headerBalanceText">0.00 HBC</span>
+      </div>
     </header>
 
-    <!-- ================= HOME TAB ================= -->
-    <main id="tab-home" class="tab-page active">
-      <!-- Balance Card -->
-      <section class="balance-card">
-        <div class="balance-label">ጠቅላላ ቀሪ ሂሳብ (Balance)</div>
-        <div class="balance-amount"><span id="hbcBalance">0.0</span> HBC</div>
-        <div class="balance-etb">≈ <span id="etbBalance">0.00</span> የኢትዮጵያ ብር</div>
+    <!-- Banner Ad Slot (320x50) -->
+    <section class="ad-banner-wrapper" aria-label="Advertisement">
+      <div id="adBannerSlot" class="ad-slot-box">
+        <script>
+          atOptions = {
+            'key' : '39913cda72f39280cd75d3f32797df67',
+            'format' : 'iframe',
+            'height' : 50,
+            'width' : 320,
+            'params' : {}
+          };
+        </script>
+        <script data-cfasync="false" src="https://bicea.org/22/39913cda72f39280cd75d3f32797df67"></script>
+      </div>
+    </section>
 
-        <div class="progress-wrap">
-          <div id="progressBar" class="progress-bar"></div>
+    <!-- Main Tab Views -->
+    <main class="main-content">
+      <!-- HOME TAB -->
+      <section id="tab-home" class="tab-view active">
+        <div class="card hero-balance-card">
+          <div class="card-label">ጠቅላላ ቀሪ ሂሳብ (Balance)</div>
+          <div class="hero-balance-amount" id="homeBalanceAmount">0.00 HBC</div>
+          <div class="hero-stats-row">
+            <div class="mini-stat">
+              <span class="mini-stat-label">የተጠሩ ሰዎች</span>
+              <strong id="homeReferralCount">0</strong>
+            </div>
+            <div class="mini-stat">
+              <span class="mini-stat-label">የተሰሩ ታስኮች</span>
+              <strong id="homeCompletedTasks">0</strong>
+            </div>
+          </div>
+          <button type="button" class="btn btn-primary full-width mt-12" id="dailyCheckinBtn">
+            ዕለታዊ ቼክ-ኢን (+0.5 HBC)
+          </button>
+          <p class="helper-text center mt-8" id="checkinStatusText">ዛሬ ቼክ-ኢን ማድረግ ይችላሉ</p>
         </div>
-        <div class="progress-text">
-          <span>ዝቅተኛ ማውጫ: 50 HBC</span>
-          <span id="progressPercent">0%</span>
+
+        <div class="card">
+          <h2 class="section-title">ፈጣን መመሪያ</h2>
+          <ul class="info-list">
+            <li>ታስኮችን በመስራት እና ጓደኞችን በመጋበዝ HBC ይሰብስቡ።</li>
+            <li>ቲክቶክ አካውንት ፎሎ በማድረግ <strong>+2 HBC</strong> ያግኙ።</li>
+            <li>ማስታወቂያ በማየት በየ10 ሰከንዱ ሽልማት ይሰብስቡ።</li>
+          </ul>
         </div>
       </section>
 
-      <!-- Daily Check-in -->
-      <section class="card">
-        <div class="card-title">
-          <span>📅 ዕለታዊ ጉርሻ (Daily Check-in)</span>
-          <span class="highlight-gold">+0.5 HBC</span>
+      <!-- TASKS TAB -->
+      <section id="tab-tasks" class="tab-view">
+        <div class="card">
+          <h2 class="section-title">የማህበራዊ ሚዲያ ታስክ</h2>
+          <div class="task-item">
+            <div class="task-info">
+              <h3>TikTok ፎሎ ያድርጉ (@mrabdu.ai)</h3>
+              <p>የቲክቶክ አካውንቱን ፎሎ አድርገው ሲመለሱ ሽልማት ይቀበሉ።</p>
+              <span class="reward-badge">+2.00 HBC</span>
+            </div>
+            <div class="task-actions">
+              <a
+                href="https://www.tiktok.com/@mrabdu.ai"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="btn btn-secondary"
+                id="tiktokOpenBtn"
+              >
+                TikTok ክፈት
+              </a>
+              <button type="button" class="btn btn-primary" id="tiktokClaimBtn">
+                ቬሪፋይ &amp; ተቀበል
+              </button>
+            </div>
+          </div>
         </div>
-        <button id="dailyBtn" type="button" class="btn btn-primary">የዛሬውን 0.5 HBC ውሰድ</button>
+
+        <div class="card">
+          <h2 class="section-title">የማስታወቂያ ታስክ (Direct Link)</h2>
+          <p class="helper-text mb-12">
+            ከታች ያለውን በተን ተጭነው ማስታወቂያውን ይክፈቱ እና <strong>10 ሰከንድ</strong> ቆይተው ሲመለሱ ሽልማት ያግኙ።
+          </p>
+          <div class="task-item">
+            <div class="task-info">
+              <h3>ማስታወቂያ ይመልከቱ (10s)</h3>
+              <p id="adTimerStatus">ዝግጁ — ለመጀመር "ማስታወቂያ ክፈት" ይጫኑ</p>
+              <span class="reward-badge">+0.20 HBC</span>
+            </div>
+            <div class="task-actions">
+              <button type="button" class="btn btn-secondary" id="openAdLinkBtn">
+                ማስታወቂያ ክፈት
+              </button>
+              <button type="button" class="btn btn-primary" id="claimAdRewardBtn" disabled>
+                ሽልማት ተቀበል
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2 class="section-title">ልዩ የአፕሊኬሽን ታስኮች (Exclusive)</h2>
+          <p class="helper-text mb-12">
+            ከሁለቱ አንዱን አፕሊኬሽን ብቻ መስራት ይችላሉ — አንዱን ከጨረሱ ሌላኛው ይዘጋል።
+          </p>
+
+          <div class="task-item" id="appTaskCard1">
+            <div class="task-info">
+              <h3>አማራጭ 1፦ አፕሊኬሽን ያውርዱና ይሞክሩ</h3>
+              <p>ሊንኩን ከፍተው አፕሊኬሽኑን ካወረዱ በኋላ ያረጋግጡ።</p>
+              <span class="reward-badge">+10.00 HBC</span>
+            </div>
+            <div class="task-actions">
+              <button type="button" class="btn btn-primary" id="completeAppTask1Btn">
+                አጠናቅቄያለሁ
+              </button>
+            </div>
+          </div>
+
+          <div class="task-item mt-12" id="appTaskCard2">
+            <div class="task-info">
+              <h3>አማራጭ 2፦ ሁለተኛ አፕሊኬሽን ይሞክሩ</h3>
+              <p>ሊንኩን ከፍተው አፕሊኬሽኑን ካወረዱ በኋላ ያረጋግጡ።</p>
+              <span class="reward-badge">+10.00 HBC</span>
+            </div>
+            <div class="task-actions">
+              <button type="button" class="btn btn-primary" id="completeAppTask2Btn">
+                አጠናቅቄያለሁ
+              </button>
+            </div>
+          </div>
+        </div>
       </section>
 
-      <!-- Invite Section -->
-      <section class="card">
-        <div class="card-title">
-          <span>👥 ጓደኞችን ይጋብዙ (Invite)</span>
-          <span class="highlight-green">+1.0 HBC / ሰው</span>
+      <!-- REFERRALS TAB -->
+      <section id="tab-referrals" class="tab-view">
+        <div class="card">
+          <h2 class="section-title">ጓደኞችን ይጋብዙ</h2>
+          <p class="helper-text mb-12">
+            የግብዣ ሊንክዎን ለጓደኞችዎ ያጋሩ እና በእያንዳንዱ ጥሪ <strong>+1.00 HBC</strong> ያግኙ።
+          </p>
+          <div class="ref-link-box">
+            <input type="text" id="referralLinkInput" readonly />
+          </div>
+          <div class="btn-row mt-12">
+            <button type="button" class="btn btn-secondary flex-1" id="copyRefBtn">
+              Copy
+            </button>
+            <button type="button" class="btn btn-primary flex-1" id="shareRefBtn">
+              Share
+            </button>
+          </div>
         </div>
-        <p class="muted-text">
-          ለእያንዳንዱ በሊንክዎ ለሚመዘገብ ሰው <strong>1 ሀበሻ ኮይን (3 ብር)</strong> ያገኛሉ።
-        </p>
-        <div class="invite-box">
-          <input type="text" id="inviteLink" class="invite-input" readonly />
-          <button id="copyInviteBtn" type="button" class="btn btn-gold copy-btn">ኮፒ</button>
+
+        <div class="card">
+          <h2 class="section-title">የግብዣ ቆጠራ</h2>
+          <p class="helper-text">ጠቅላላ የተጋበዙ ተጠቃሚዎች፦ <strong id="referralCountText">0</strong></p>
         </div>
       </section>
 
-      <!-- Withdraw Section -->
-      <section class="card">
-        <div class="card-title">💸 ገንዘብ ማውጫ (Withdraw)</div>
-        <button id="withdrawBtn" type="button" class="btn btn-gold">ገንዘብ አውጣ (Withdraw)</button>
-
-        <!-- Step 2 Criteria Box (Only appears AFTER reaching 50 HBC) -->
-        <div id="criteriaBox" class="criteria-box">
-          🔒 <strong>የማውጫ መስፈርት (Criteria)፦</strong><br/>
-          50 ሀበሻ ኮይን በተሳካ ሁኔታ ሞልተዋል! ነገር ግን ገንዘቡን ወደ ቴሌብር/ባንክ ለማውጣት <strong>20 ሰው ኢንቫይት ማድረግ</strong> አለብዎት።<br/><br/>
-          📊 የእርስዎ ግብዣ፦ <strong><span id="inviteCountDisplay">0</span> / 20 ሰው</strong>
+      <!-- WALLET / WITHDRAW TAB -->
+      <section id="tab-wallet" class="tab-view">
+        <div class="card">
+          <h2 class="section-title">ገንዘብ ማውጫ (Withdraw)</h2>
+          <form id="withdrawForm" class="stack-form">
+            <div class="form-group">
+              <label for="withdrawMethod">የመክፈያ ዘዴ</label>
+              <select id="withdrawMethod" required>
+                <option value="Telebirr">Telebirr</option>
+                <option value="CBE Birr">CBE Birr</option>
+                <option value="USDT (TRC20)">USDT (TRC20)</option>
+                <option value="LTC">Litecoin (LTC)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="withdrawAddress">ስልክ ቁጥር ወይም Wallet አድራሻ</label>
+              <input type="text" id="withdrawAddress" placeholder="ለምሳሌ 09xxxxxxxx ወይም አድራሻ" required />
+            </div>
+            <div class="form-group">
+              <label for="withdrawAmount">መጠን (HBC)</label>
+              <input type="number" id="withdrawAmount" min="1" step="0.1" placeholder="ለምሳሌ 10" required />
+            </div>
+            <button type="submit" class="btn btn-primary full-width">
+              ጥያቄ ላክ
+            </button>
+          </form>
         </div>
 
-        <!-- Actual Withdraw Form (Unlocks at 50 HBC + 20 Invites) -->
-        <div id="withdrawForm" class="withdraw-form">
-          <select id="payMethod" class="form-input">
-            <option value="Telebirr">ቴሌብር (Telebirr)</option>
-            <option value="CBE">የኢትዮጵያ ንግድ ባንክ (CBE)</option>
-          </select>
-          <input type="text" id="payAccount" class="form-input" placeholder="ስልክ ቁጥር ወይም የባንክ አካውንት ያስገቡ" />
-          <button id="submitWithdrawBtn" type="button" class="btn btn-primary">የክፍያ ጥያቄ ላክ (<span id="withdrawEtbText">0</span> ብር)</button>
+        <div class="card">
+          <h2 class="section-title">የማውጫ ጥያቄዎች ታሪክ</h2>
+          <div id="withdrawHistoryList" class="history-list">
+            <p class="helper-text">እስካሁን የማውጫ ጥያቄ የለም።</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- PROFILE TAB -->
+      <section id="tab-profile" class="tab-view">
+        <div class="card">
+          <h2 class="section-title">የተጠቃሚ መገለጫ</h2>
+          <div class="profile-row">
+            <span>User ID:</span>
+            <strong id="profileUserId" class="secret-tap-target" title="5 ጊዜ ይንኩ">HBC-1001</strong>
+          </div>
+          <div class="profile-row">
+            <span>ቀሪ ሂሳብ:</span>
+            <strong id="profileBalance">0.00 HBC</strong>
+          </div>
+          <p class="helper-text mt-12">
+            ሁሉም መረጃዎች በዚህ መሳሪያ ላይ ተቀምጠዋል።
+          </p>
         </div>
 
-        <!-- User Withdraw Status Box -->
-        <div id="userWithdrawStatusBox" class="user-status-box"></div>
+        <!-- OWNER PANEL (Hidden until 5 taps + PIN 2026) -->
+        <section id="ownerPanelSection" class="card owner-card hidden">
+          <div class="owner-header">
+            <h2 class="section-title">Owner Dashboard</h2>
+            <button type="button" class="btn btn-small btn-secondary" id="closeOwnerPanelBtn">
+              ዝጋ
+            </button>
+          </div>
+          <div id="ownerWithdrawalsList" class="history-list">
+            <p class="helper-text">ምንም ጥያቄ የለም።</p>
+          </div>
+        </section>
       </section>
     </main>
 
-    <!-- ================= TASK TAB ================= -->
-    <section id="tab-task" class="tab-page">
-      <div class="card">
-        <div class="card-title">🎯 የቴሌግራም ቻናል ታስኮች (2 Channels)</div>
-
-        <!-- Channel Task 1 -->
-        <div class="task-item">
-          <div class="task-info">
-            <h4>1. ቻናሉን ጆይን ያድርጉ HBC ይውሰዱ</h4>
-            <span>+1.0 HBC (3 ብር)</span>
-          </div>
-          <button id="tgTask1Btn" type="button" class="btn btn-outline task-btn">ጆይን በል</button>
-        </div>
-
-        <!-- Channel Task 2 -->
-        <div class="task-item">
-          <div class="task-info">
-            <h4>2. ቻናሉን ጆይን ያድርጉ HBC ይውሰዱ</h4>
-            <span>+1.0 HBC (3 ብር)</span>
-          </div>
-          <button id="tgTask2Btn" type="button" class="btn btn-outline task-btn">ጆይን በል</button>
-        </div>
-      </div>
-
-      <div class="card">
-        <div class="card-title">📺 የማስታወቂያ ታስክ (Ads)</div>
-        <div class="task-item">
-          <div class="task-info">
-            <h4>ማስታወቂያ ይመልከቱ (10 ሰከንድ)</h4>
-            <span>+0.1 HBC (0.30 ብር)</span>
-          </div>
-          <button id="adTaskBtn" type="button" class="btn btn-outline task-btn">ማስታወቂያ እይ</button>
-        </div>
-
-        <!-- Ad Network Banner / Script Slot -->
-        <div id="adBannerSlot" class="ad-slot-box">
-          📢 የማስታወቂያ ቦታ (Adsterra / Monetag ስክሪፕት እዚህ ይገባል)
-        </div>
-      </div>
-    </section>
-
-    <!-- ================= PROFILE & SECRET OWNER TAB ================= -->
-    <section id="tab-profile" class="tab-page">
-      <div class="card">
-        <div class="card-title">👤 ፕሮፋይል (Profile)</div>
-        <div class="profile-row">
-          <span>የተጠቃሚ መታወቂያ (User ID):</span>
-          <strong id="profileUserId" class="secret-id-trigger">-</strong>
-        </div>
-        <div class="profile-row">
-          <span>ጠቅላላ HBC:</span>
-          <strong id="profileHbc">0.0 HBC</strong>
-        </div>
-        <div class="profile-row">
-          <span>ግምታዊ ዋጋ (ETB):</span>
-          <strong id="profileEtb">0.00 ብር</strong>
-        </div>
-        <div class="profile-row">
-          <span>የተጋበዙ ሰዎች:</span>
-          <strong><span id="profileInvites">0</span> / 20</strong>
-        </div>
-        <div class="profile-row">
-          <span>የተጠናቀቁ ቻናሎች:</span>
-          <strong id="profileTgDone">0 / 2</strong>
-        </div>
-      </div>
-
-      <!-- Hidden Owner Gate (Revealed only after 5 taps on User ID) -->
-      <div id="ownerGateCard" class="card owner-gate-card">
-        <div class="card-title">🛡️ የባለቤት መግቢያ (Owner Gate)</div>
-
-        <div id="ownerLoginBox" class="owner-login-box">
-          <input type="password" id="ownerPinInput" class="form-input" placeholder="የOwner PIN ኮድ ያስገቡ" />
-          <button id="ownerLoginBtn" type="button" class="btn btn-gold">እንደ Owner ግባ</button>
-        </div>
-
-        <div id="ownerPanel" class="owner-panel">
-          <div class="owner-header">
-            <span>📥 የማውጫ ጥያቄዎች (Withdraw Requests)</span>
-            <button id="clearRequestsBtn" type="button" class="btn-mini-danger">ሁሉንም አጽዳ</button>
-          </div>
-          <div id="requestsList" class="requests-list"></div>
-          <button id="ownerLogoutBtn" type="button" class="btn btn-outline owner-logout-btn">ከOwner ውጣ</button>
-        </div>
-      </div>
-    </section>
+    <!-- Bottom Navigation -->
+    <nav class="bottom-nav" aria-label="Main Navigation">
+      <button type="button" class="nav-btn active" data-tab="tab-home">መነሻ</button>
+      <button type="button" class="nav-btn" data-tab="tab-tasks">ታስኮች</button>
+      <button type="button" class="nav-btn" data-tab="tab-referrals">ጥሪ</button>
+      <button type="button" class="nav-btn" data-tab="tab-wallet">ዋሌት</button>
+      <button type="button" class="nav-btn" data-tab="tab-profile">መገለጫ</button>
+    </nav>
   </div>
 
-  <!-- Bottom Navigation Menu -->
-  <nav class="bottom-nav">
-    <button id="navHomeBtn" type="button" class="nav-btn active">
-      <span>🏠</span>
-      <span>Home</span>
-    </button>
-    <button id="navTaskBtn" type="button" class="nav-btn">
-      <span>🎯</span>
-      <span>Task</span>
-    </button>
-    <button id="navProfileBtn" type="button" class="nav-btn">
-      <span>👤</span>
-      <span>Profile</span>
-    </button>
-  </nav>
+  <!-- Toast Notification -->
+  <div id="toastBox" class="toast hidden" role="status" aria-live="polite"></div>
 
-  <div id="toast" class="toast"></div>
+  <!-- Adsterra Popunder & Social Bar Scripts -->
+  <script data-cfasync="false" src="https://bicea.org/14/f4f08decee518225ed5e96f8b2c78645"></script>
+  <script data-cfasync="false" src="https://afders.org/1/e892b9c41d763c4023566e34f4a63697"></script>
 
+  <!-- Main App Script -->
   <script src="./script.js"></script>
 </body>
 </html>
