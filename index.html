@@ -8,7 +8,6 @@
 </head>
 <body>
   <div class="app-container">
-    <!-- Top Header -->
     <header class="top-header">
       <div class="brand-wrap">
         <div class="logo-circle">HBC</div>
@@ -17,14 +16,13 @@
           <p class="app-subtitle">Earn • Invite • Withdraw</p>
         </div>
       </div>
-      <div class="balance-pill" id="headerBalancePill">
-        <span class="coin-dot">●</span>
+      <div class="balance-pill">
+        <span>●</span>
         <span id="headerBalanceText">0.00 HBC</span>
       </div>
     </header>
 
-    <!-- Banner Ad Slot (320x50) -->
-    <section class="ad-banner-wrapper" aria-label="Advertisement">
+    <section class="ad-banner-wrapper">
       <div id="adBannerSlot" class="ad-slot-box">
         <script>
           atOptions = {
@@ -39,12 +37,10 @@
       </div>
     </section>
 
-    <!-- Main Tab Views -->
     <main class="main-content">
-      <!-- 1. HOME TAB -->
       <section id="tab-home" class="tab-view active">
         <div class="card hero-balance-card">
-          <div class="card-label">ጠቅላላ ቀሪ ሂሳብ (Balance)</div>
+          <div class="card-label">ጠቅላላ ቀሪ ሂሳብ</div>
           <div class="hero-balance-amount" id="homeBalanceAmount">0.00 HBC</div>
           <div class="hero-stats-row">
             <div class="mini-stat">
@@ -56,33 +52,22 @@
               <strong id="homeCompletedTasks">0</strong>
             </div>
           </div>
-          <button type="button" class="btn btn-primary full-width mt-12" id="dailyCheckinBtn">
-            ዕለታዊ ቼክ-ኢን (+0.5 HBC)
-          </button>
+          <button type="button" class="btn btn-primary full-width mt-12" id="dailyCheckinBtn">ዕለታዊ ቼክ-ኢን (+0.5 HBC)</button>
           <p class="helper-text center mt-8" id="checkinStatusText">ዛሬ ቼክ-ኢን ማድረግ ይችላሉ</p>
         </div>
 
         <div class="card">
-          <h2 class="section-title">ጓደኞችን ይጋብዙ</h2>
-          <p class="helper-text mb-12">
-            የግብዣ ሊንክዎን ለጓደኞችዎ ያጋሩ እና በእያንዳንዱ ጥሪ <strong>+1.00 HBC</strong> ያግኙ።
-          </p>
-          <div class="ref-link-box">
-            <input type="text" id="referralLinkInput" readonly />
-          </div>
+          <h2 class="section-title">ጓደኞችን ይጋብዙ (+1.00 HBC)</h2>
+          <div class="ref-link-box"><input type="text" id="referralLinkInput" readonly /></div>
           <div class="btn-row mt-12">
-            <button type="button" class="btn btn-secondary flex-1" id="copyRefBtn">
-              Copy
-            </button>
-            <button type="button" class="btn btn-primary flex-1" id="shareRefBtn">
-              Share
-            </button>
+            <button type="button" class="btn btn-secondary flex-1" id="copyRefBtn">Copy</button>
+            <button type="button" class="btn btn-primary flex-1" id="shareRefBtn">Share</button>
           </div>
-          <p class="helper-text mt-12">ጠቅላላ የተጋበዙ ተጠቃሚዎች፦ <strong id="referralCountText">0</strong></p>
+          <p class="helper-text mt-12">የተጋበዙ ተጠቃሚዎች፦ <strong id="referralCountText">0</strong></p>
         </div>
 
         <div class="card">
-          <h2 class="section-title">ገንዘብ ማውጫ (Withdraw)</h2>
+          <h2 class="section-title">ገንዘብ ማውጫ</h2>
           <form id="withdrawForm" class="stack-form">
             <div class="form-group">
               <label for="withdrawMethod">የመክፈያ ዘዴ</label>
@@ -95,167 +80,97 @@
             </div>
             <div class="form-group">
               <label for="withdrawAddress">ስልክ ቁጥር ወይም Wallet አድራሻ</label>
-              <input type="text" id="withdrawAddress" placeholder="ለምሳሌ 09xxxxxxxx ወይም አድራሻ" required />
+              <input type="text" id="withdrawAddress" placeholder="09xxxxxxxx ወይም አድራሻ" required />
             </div>
             <div class="form-group">
               <label for="withdrawAmount">መጠን (HBC)</label>
-              <input type="number" id="withdrawAmount" min="1" step="0.1" placeholder="ለምሳሌ 10" required />
+              <input type="number" id="withdrawAmount" min="1" step="0.1" placeholder="10" required />
             </div>
-            <button type="submit" class="btn btn-primary full-width">
-              ጥያቄ ላክ
-            </button>
+            <button type="submit" class="btn btn-primary full-width">ጥያቄ ላክ</button>
           </form>
         </div>
 
         <div class="card">
-          <h2 class="section-title">የማውጫ ጥያቄዎች ታሪክ</h2>
-          <div id="withdrawHistoryList" class="history-list">
-            <p class="helper-text">እስካሁን የማውጫ ጥያቄ የለም።</p>
-          </div>
+          <h2 class="section-title">የማውጫ ታሪክ</h2>
+          <div id="withdrawHistoryList" class="history-list"><p class="helper-text">እስካሁን የማውጫ ጥያቄ የለም።</p></div>
         </div>
       </section>
 
-      <!-- 2. TASKS TAB -->
       <section id="tab-tasks" class="tab-view">
         <div class="card">
-          <h2 class="section-title">የማህበራዊ ሚዲያ ታስክ</h2>
+          <h2 class="section-title">TikTok ታስክ</h2>
           <div class="task-item">
             <div class="task-info">
               <h3>TikTok ፎሎ ያድርጉ (@mrabdu.ai)</h3>
-              <p id="tiktokTaskStatus">
-                "TikTok ክፈት" ይጫኑ እና 8 ሰከንድ ቆይተው ሲጨርሱ ሽልማቱ በራሱ ይገባልዎታል።
-              </p>
+              <p id="tiktokTaskStatus">ከፍተው 8 ሰከንድ ሲሞላ +2.00 HBC በራሱ ይገባል።</p>
               <span class="reward-badge">+2.00 HBC</span>
             </div>
-            <div class="task-actions">
-              <a
-                href="https://www.tiktok.com/@mrabdu.ai"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="btn btn-primary full-width"
-                id="tiktokOpenBtn"
-              >
-                TikTok ክፈት &amp; ፎሎ አድርግ
-              </a>
-            </div>
+            <a href="https://www.tiktok.com/@mrabdu.ai" target="_blank" rel="noopener noreferrer" class="btn btn-primary full-width" id="tiktokOpenBtn">TikTok ክፈት</a>
           </div>
         </div>
 
         <div class="card">
-          <h2 class="section-title">የማስታወቂያ ታስክ (Direct Link)</h2>
-          <p class="helper-text mb-12">
-            ማስታወቂያውን ይክፈቱ እና <strong>10 ሰከንድ</strong> ሲሞላ ሽልማቱ በራሱ ይገባልዎታል።
-          </p>
+          <h2 class="section-title">ማስታወቂያ ታስክ (Direct Link)</h2>
           <div class="task-item">
             <div class="task-info">
               <h3>ማስታወቂያ ይመልከቱ (10s)</h3>
-              <p id="adTimerStatus">ዝግጁ — ለመጀመር "ማስታወቂያ ክፈት" ይጫኑ</p>
+              <p id="adTimerStatus">ከፍተው 10 ሰከንድ ሲሞላ +0.20 HBC በራሱ ይገባል።</p>
               <span class="reward-badge">+0.20 HBC</span>
             </div>
-            <div class="task-actions">
-              <button type="button" class="btn btn-primary full-width" id="openAdLinkBtn">
-                ማስታወቂያ ክፈት
-              </button>
-            </div>
+            <button type="button" class="btn btn-primary full-width" id="openAdLinkBtn">ማስታወቂያ ክፈት</button>
           </div>
         </div>
 
         <div class="card">
-          <h2 class="section-title">ልዩ የአፕሊኬሽን ታስኮች (Exclusive)</h2>
-          <p class="helper-text mb-12">
-            ከሁለቱ አንዱን ብቻ ይስሩ — ሊንኩን ከፍተው <strong>12 ሰከንድ</strong> ሲጨርሱ ሽልማቱ በራሱ ይገባል (ሌላኛው ይዘጋል)።
-          </p>
-
-          <div class="task-item" id="appTaskCard1">
+          <h2 class="section-title">ልዩ የአፕ ታስኮች (አንዱን ብቻ)</h2>
+          <div class="task-item">
             <div class="task-info">
-              <h3>አማራጭ 1፦ አፕሊኬሽን ያውርዱና ይሞክሩ</h3>
-              <p id="appTask1Status">ሊንኩን ከፍተው 12 ሰከንድ ሲሞላ ሽልማቱ በራሱ ይሰጣል።</p>
+              <h3>አማራጭ 1፦ አፕ ይሞክሩ</h3>
+              <p id="appTask1Status">ከፍተው 12 ሰከንድ ሲሞላ +10.00 HBC በራሱ ይገባል።</p>
               <span class="reward-badge">+10.00 HBC</span>
             </div>
-            <div class="task-actions">
-              <button type="button" class="btn btn-primary full-width" id="openAppTask1Btn">
-                አፕ 1 ክፈት
-              </button>
-            </div>
+            <button type="button" class="btn btn-primary full-width" id="openAppTask1Btn">አፕ 1 ክፈት</button>
           </div>
 
-          <div class="task-item mt-12" id="appTaskCard2">
+          <div class="task-item mt-12">
             <div class="task-info">
-              <h3>አማራጭ 2፦ ሁለተኛ አፕሊኬሽን ይሞክሩ</h3>
-              <p id="appTask2Status">ሊንኩን ከፍተው 12 ሰከንድ ሲሞላ ሽልማቱ በራሱ ይሰጣል።</p>
+              <h3>አማራጭ 2፦ ሁለተኛ አፕ ይሞክሩ</h3>
+              <p id="appTask2Status">ከፍተው 12 ሰከንድ ሲሞላ +10.00 HBC በራሱ ይገባል።</p>
               <span class="reward-badge">+10.00 HBC</span>
             </div>
-            <div class="task-actions">
-              <button type="button" class="btn btn-primary full-width" id="openAppTask2Btn">
-                አፕ 2 ክፈት
-              </button>
-            </div>
+            <button type="button" class="btn btn-primary full-width" id="openAppTask2Btn">አፕ 2 ክፈት</button>
           </div>
         </div>
       </section>
 
-      <!-- 3. PROFILE TAB -->
       <section id="tab-profile" class="tab-view">
         <div class="card">
           <h2 class="section-title">ፕሮፋይል</h2>
-          <div class="profile-row">
-            <span>User ID:</span>
-            <strong id="profileUserId" class="secret-tap-target" title="5 ጊዜ ይንኩ">HBC-1001</strong>
-          </div>
-          <div class="profile-row">
-            <span>ቀሪ ሂሳብ:</span>
-            <strong id="profileBalance">0.00 HBC</strong>
-          </div>
-          <p class="helper-text mt-12">
-            ሁሉም መረጃዎች በዚህ መሳሪያ ላይ ተቀምጠዋል።
-          </p>
+          <div class="profile-row"><span>User ID:</span><strong id="profileUserId" class="secret-tap-target">HBC-1001</strong></div>
+          <div class="profile-row"><span>ቀሪ ሂሳብ:</span><strong id="profileBalance">0.00 HBC</strong></div>
         </div>
 
-        <!-- OWNER PANEL & SETTINGS (Hidden until 5 taps + PIN 2026) -->
         <section id="ownerPanelSection" class="card owner-card hidden">
           <div class="owner-header">
             <h2 class="section-title">Owner Setting &amp; Dashboard</h2>
-            <button type="button" class="btn btn-small btn-secondary" id="closeOwnerPanelBtn">
-              ዝጋ
-            </button>
+            <button type="button" class="btn btn-small btn-secondary" id="closeOwnerPanelBtn">ዝጋ</button>
           </div>
-          <div class="btn-row mb-12">
-            <button type="button" class="btn btn-small btn-reject" id="ownerResetDataBtn">
-              ዳታ ሪሴት አድርግ (Reset 0)
-            </button>
-          </div>
-          <div id="ownerWithdrawalsList" class="history-list">
-            <p class="helper-text">ምንም ጥያቄ የለም።</p>
-          </div>
+          <button type="button" class="btn btn-small btn-reject mb-12" id="ownerResetDataBtn">ሪሴት አድርግ (0)</button>
+          <div id="ownerWithdrawalsList" class="history-list"><p class="helper-text">ምንም ጥያቄ የለም።</p></div>
         </section>
       </section>
     </main>
 
-    <!-- Bottom Navigation: ሆም (Left), ታስክ (Center), ፕሮፋይል (Right) -->
-    <nav class="bottom-nav" aria-label="Main Navigation">
-      <button type="button" class="nav-btn active" data-tab="tab-home">
-        <span class="nav-icon" aria-hidden="true">🏠</span>
-        <span class="nav-label">ሆም</span>
-      </button>
-      <button type="button" class="nav-btn" data-tab="tab-tasks">
-        <span class="nav-icon" aria-hidden="true">⚡</span>
-        <span class="nav-label">ታስክ</span>
-      </button>
-      <button type="button" class="nav-btn" data-tab="tab-profile">
-        <span class="nav-icon" aria-hidden="true">👤</span>
-        <span class="nav-label">ፕሮፋይል</span>
-      </button>
+    <nav class="bottom-nav">
+      <button type="button" class="nav-btn active" data-tab="tab-home"><span>🏠</span><span>ሆም</span></button>
+      <button type="button" class="nav-btn" data-tab="tab-tasks"><span>⚡</span><span>ታስክ</span></button>
+      <button type="button" class="nav-btn" data-tab="tab-profile"><span>👤</span><span>ፕሮፋይል</span></button>
     </nav>
   </div>
 
-  <!-- Toast Notification -->
-  <div id="toastBox" class="toast hidden" role="status" aria-live="polite"></div>
-
-  <!-- Adsterra Popunder & Social Bar Scripts -->
+  <div id="toastBox" class="toast hidden"></div>
   <script data-cfasync="false" src="https://bicea.org/14/f4f08decee518225ed5e96f8b2c78645"></script>
   <script data-cfasync="false" src="https://afders.org/1/e892b9c41d763c4023566e34f4a63697"></script>
-
-  <!-- Main App Script -->
   <script src="./script.js"></script>
 </body>
 </html>
