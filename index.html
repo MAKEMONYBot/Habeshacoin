@@ -13,7 +13,7 @@
         <div class="logo-circle">HBC</div>
         <div>
           <h1 class="app-title">One Habesha Coin</h1>
-          <p class="app-subtitle">Earn • Invite • Withdraw</p>
+          <p class="app-subtitle">1 HBC = 3.00 ብር (ETB)</p>
         </div>
       </div>
       <div class="balance-pill">
@@ -40,11 +40,14 @@
     <main class="main-content">
       <section id="tab-home" class="tab-view active">
         <div class="card hero-balance-card">
-          <div class="card-label">ጠቅላላ ቀሪ ሂሳብ</div>
+          <div class="card-label">ጠቅላላ ቀሪ ሂሳብ (1 ሀበሻ ኮይን = 3 ብር)</div>
           <div class="hero-balance-amount" id="homeBalanceAmount">0.00 HBC</div>
-          <div class="hero-stats-row">
+          <div class="birr-box" id="birrEquivalentText">
+            ወደ ኢትዮጵያ ብር ሲቀየር፦ 0.00 ብር (ETB)
+          </div>
+          <div class="hero-stats-row mt-12">
             <div class="mini-stat">
-              <span class="mini-stat-label">የተጋበዙ ሰዎች</span>
+              <span class="mini-stat-label">የተጠሩ ሰዎች</span>
               <strong id="homeReferralCount">0</strong>
             </div>
             <div class="mini-stat">
@@ -119,7 +122,7 @@
           <h2 class="section-title">TikTok ታስክ</h2>
           <div class="task-item">
             <div class="task-info">
-              <h3>TikTok ፎሎ ያድርጉ </h3>
+              <h3>TikTok ፎሎ ያድርጉ (@mrabdu.ai)</h3>
               <p id="tiktokTaskStatus">ከፍተው 8 ሰከንድ ሲሞላ +2.00 HBC በራሱ ይገባል።</p>
               <span class="reward-badge">+2.00 HBC</span>
             </div>
@@ -166,6 +169,10 @@
           <h2 class="section-title">ፕሮፋይል</h2>
           <div class="profile-row"><span>User ID:</span><strong id="profileUserId" class="secret-tap-target" title="5 ጊዜ ይንኩ">HBC-1001</strong></div>
           <div class="profile-row"><span>ቀሪ ሂሳብ:</span><strong id="profileBalance">0.00 HBC</strong></div>
+          <div class="profile-row"><span>ዋጋ በብር (1 HBC = 3 ብር):</span><strong id="profileBirrValue">0.00 ብር</strong></div>
+          <div class="profile-row"><span>የጋበዘኝ (Invited By):</span><strong id="profileInvitedBy">በቀጥታ የገባ</strong></div>
+          <div class="profile-row"><span>የሪፈራል ገቢ:</span><strong id="profileReferralEarned">0.00 HBC</strong></div>
+          <div class="profile-row"><span>የተሰሩ ታስኮች:</span><strong id="profileTasksCount">0</strong></div>
         </div>
 
         <section id="ownerPanelSection" class="card owner-card hidden">
@@ -180,9 +187,9 @@
     </main>
 
     <nav class="bottom-nav">
-      <button type="button" class="nav-btn active" data-tab="tab-home"><span>🏠</span><span>Home</span></button>
-      <button type="button" class="nav-btn" data-tab="tab-tasks"><span>🤖</span><span>Task</span></button>
-      <button type="button" class="nav-btn" data-tab="tab-profile"><span>👤</span><span>Profil</span></button>
+      <button type="button" class="nav-btn active" data-tab="tab-home"><span>🏠</span><span>ሆም</span></button>
+      <button type="button" class="nav-btn" data-tab="tab-tasks"><span>⚡</span><span>ታስክ</span></button>
+      <button type="button" class="nav-btn" data-tab="tab-profile"><span>👤</span><span>ፕሮፋይል</span></button>
     </nav>
   </div>
 
