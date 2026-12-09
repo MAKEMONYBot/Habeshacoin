@@ -1,7 +1,9 @@
 const CONFIG = {
-  STORAGE_KEY: "one_habesha_coin_state_v1",
+  STORAGE_KEY: "one_habesha_coin_state_v2",
   OWNER_PIN: "2026",
   TIKTOK_URL: "https://www.tiktok.com/@mrabdu.ai",
+  TIKTOK_VERIFY_CODE: "HBC-2026",
+  EXCLUSIVE_APP_CODE: "APP-10",
   AD_DIRECT_LINK: "https://arwf.org/4/22fede62b839a34aba9d2a973e166aa9",
   EXCLUSIVE_APP_1_URL: "https://arwf.org/4/22fede62b839a34aba9d2a973e166aa9",
   EXCLUSIVE_APP_2_URL: "https://arwf.org/4/22fede62b839a34aba9d2a973e166aa9",
@@ -33,7 +35,6 @@ function createDefaultState() {
 
 let state = loadState();
 
-// Active verification trackers (in-memory)
 let tiktokTracker = {
   openedAt: null,
   verifiedReady: false,
@@ -131,7 +132,7 @@ function initDailyCheckin() {
   });
 }
 
-/* ---------------- Verified TikTok Task (@mrabdu.ai = +2 HBC) ---------------- */
+/* ---------------- External Time + Code Verification ---------------- */
 function startExternalVerification(tracker, requiredSeconds, statusElId, claimBtnId, readyMessage) {
   const statusEl = document.getElementById(statusElId);
   const claimBtn = document.getElementById(claimBtnId);
@@ -166,6 +167,7 @@ function startExternalVerification(tracker, requiredSeconds, statusElId, claimBt
 function initTikTokTask() {
   const openBtn = document.getElementById("tiktokOpenBtn");
   const claimBtn = document.getElementById("tiktokClaimBtn");
+  const codeInput = document.getElementById("tiktokVerifyCodeInput");
 
   openBtn.addEventListener("click", () => {
     if (state.tiktokClaimed) return;
@@ -174,7 +176,7 @@ function initTikTokTask() {
       CONFIG.TIKTOK_MIN_SECONDS,
       "tiktokTaskStatus",
       "tiktokClaimBtn",
-      "ጊዜው ተጠናቋል! ፎሎ ማድረግዎን ካረጋገጡ 'ቬሪፋይ & ተቀበል' ይጫኑ።"
+      `ጊዜው ተጠናቋል! ኮድ ${CONFIG.TIKTOK_VERIFY_CODE} አስገብተው 'ቬሪፋይ & ተቀበል' ይጫኑ።`
     );
   });
 
@@ -192,9 +194,9 @@ function initTikTokTask() {
       return;
     }
 
-    const confirmed = confirm("የ @mrabdu.ai ቲክቶክ አካውንትን ፎሎ አድርገዋል?");
-    if (!confirmed) {
-      showToast("ፎሎ ካደረጉ በኋላ እንደገና ቬሪፋይ ያድርጉ።");
+    const enteredCode = (codeInput.value || "").trim().toUpperCase();
+    if (enteredCode !== CONFIG.TIKTOK_VERIFY_CODE) {
+      showToast(`ትክክለኛውን የማረጋገጫ ኮድ (${CONFIG.TIKTOK_VERIFY_CODE}) ያስገቡ።`);
       return;
     }
 
@@ -252,10 +254,11 @@ function initAdTask() {
   });
 }
 
-/* ---------------- Verified Exclusive App Tasks ---------------- */
-function bindExclusiveApp(appKey, url, openBtnId, claimBtnId, statusId) {
+/* ---------------- Exclusive App Tasks ---------------- */
+function bindExclusiveApp(appKey, url, openBtnId, claimBtnId, statusId, codeInputId) {
   const openBtn = document.getElementById(openBtnId);
   const claimBtn = document.getElementById(claimBtnId);
+  const codeInput = document.getElementById(codeInputId);
   const tracker = appTracker[appKey];
 
   openBtn.addEventListener("click", () => {
@@ -269,7 +272,7 @@ function bindExclusiveApp(appKey, url, openBtnId, claimBtnId, statusId) {
       CONFIG.EXCLUSIVE_APP_MIN_SECONDS,
       statusId,
       claimBtnId,
-      "ጊዜው ተጠናቋል! አፕሊኬሽኑን ከከፈቱ/ካወረዱ 'ቬሪፋይ አድርግ' ይጫኑ።"
+      `ጊዜው ተጠናቋል! ኮድ ${CONFIG.EXCLUSIVE_APP_CODE} አስገብተው 'ቬሪፋይ አድርግ' ይጫኑ።`
     );
   });
 
@@ -287,9 +290,9 @@ function bindExclusiveApp(appKey, url, openBtnId, claimBtnId, statusId) {
       return;
     }
 
-    const confirmed = confirm("አፕሊኬሽኑን ከፍተው ማጠናቀቅዎን ያረጋግጣሉ?");
-    if (!confirmed) {
-      showToast("ታስኩን ካጠናቀቁ በኋላ እንደገና ቬሪፋይ ያድርጉ።");
+    const enteredCode = (codeInput.value || "").trim().toUpperCase();
+    if (enteredCode !== CONFIG.EXCLUSIVE_APP_CODE) {
+      showToast(`ትክክለኛውን የማረጋገጫ ኮድ (${CONFIG.EXCLUSIVE_APP_CODE}) ያስገቡ።`);
       return;
     }
 
@@ -308,14 +311,16 @@ function initExclusiveAppTasks() {
     CONFIG.EXCLUSIVE_APP_1_URL,
     "openAppTask1Btn",
     "completeAppTask1Btn",
-    "appTask1Status"
+    "appTask1Status",
+    "appTask1CodeInput"
   );
   bindExclusiveApp(
     "app2",
     CONFIG.EXCLUSIVE_APP_2_URL,
     "openAppTask2Btn",
     "completeAppTask2Btn",
-    "appTask2Status"
+    "appTask2Status",
+    "appTask2CodeInput"
   );
 }
 
@@ -419,11 +424,12 @@ function updateWithdrawalStatus(requestId, newStatus) {
   showToast(`ጥያቄው ${newStatus} ሆኗል።`);
 }
 
-/* ---------------- 5-Tap + PIN (2026) Owner Security ---------------- */
+/* ---------------- 5-Tap + PIN (2026) Owner Setting & Security ---------------- */
 function initOwnerSecurity() {
   const userIdEl = document.getElementById("profileUserId");
   const ownerPanel = document.getElementById("ownerPanelSection");
   const closeBtn = document.getElementById("closeOwnerPanelBtn");
+  const resetBtn = document.getElementById("ownerResetDataBtn");
 
   userIdEl.addEventListener("click", () => {
     secretTapCount += 1;
@@ -438,7 +444,7 @@ function initOwnerSecurity() {
       if (pin === CONFIG.OWNER_PIN) {
         ownerPanel.classList.remove("hidden");
         renderOwnerWithdrawals();
-        showToast("ወደ Owner Dashboard ገብተዋል።");
+        showToast("ወደ Owner Setting & Dashboard ገብተዋል።");
       } else if (pin !== null) {
         showToast("የተሳሳተ PIN ነው!");
       }
@@ -447,6 +453,19 @@ function initOwnerSecurity() {
 
   closeBtn.addEventListener("click", () => {
     ownerPanel.classList.add("hidden");
+  });
+
+  resetBtn.addEventListener("click", () => {
+    const ok = confirm("ሁሉንም ባላንስ፣ ታስክ እና ታሪክ ወደ 0 ሪሴት ማድረግ ይፈልጋሉ?");
+    if (!ok) return;
+    localStorage.removeItem(CONFIG.STORAGE_KEY);
+    state = createDefaultState();
+    tiktokTracker = { openedAt: null, verifiedReady: false, timer: null };
+    appTracker.app1 = { openedAt: null, verifiedReady: false, timer: null };
+    appTracker.app2 = { openedAt: null, verifiedReady: false, timer: null };
+    saveState();
+    renderAll();
+    showToast("ዳታ ሙሉ በሙሉ ሪሴት ተደርጓል።");
   });
 }
 
@@ -535,45 +554,59 @@ function renderAll() {
 
   const tiktokClaimBtn = document.getElementById("tiktokClaimBtn");
   const tiktokStatus = document.getElementById("tiktokTaskStatus");
+  const tiktokInput = document.getElementById("tiktokVerifyCodeInput");
   if (state.tiktokClaimed) {
     tiktokClaimBtn.disabled = true;
     tiktokClaimBtn.textContent = "ተወስዷል ✓";
+    if (tiktokInput) tiktokInput.disabled = true;
     if (tiktokStatus) tiktokStatus.textContent = "ቬሪፋይ ተደርጓል — +2.00 HBC ተሰጥቷል።";
-  } else if (!tiktokTracker.verifiedReady) {
-    tiktokClaimBtn.disabled = true;
-    tiktokClaimBtn.textContent = "ቬሪፋይ & ተቀበል";
+  } else {
+    if (tiktokInput) tiktokInput.disabled = false;
+    if (!tiktokTracker.verifiedReady) {
+      tiktokClaimBtn.disabled = true;
+      tiktokClaimBtn.textContent = "ቬሪፋይ & ተቀበል";
+    }
   }
 
   const open1 = document.getElementById("openAppTask1Btn");
   const claim1 = document.getElementById("completeAppTask1Btn");
   const status1 = document.getElementById("appTask1Status");
+  const input1 = document.getElementById("appTask1CodeInput");
+
   const open2 = document.getElementById("openAppTask2Btn");
   const claim2 = document.getElementById("completeAppTask2Btn");
   const status2 = document.getElementById("appTask2Status");
+  const input2 = document.getElementById("appTask2CodeInput");
 
   if (state.exclusiveAppCompleted === "app1") {
     open1.disabled = true;
     claim1.disabled = true;
     claim1.textContent = "ተጠናቋል ✓";
+    if (input1) input1.disabled = true;
     if (status1) status1.textContent = "ቬሪፋይ ተደርጓል — +10.00 HBC ተሰጥቷል።";
 
     open2.disabled = true;
     claim2.disabled = true;
     claim2.textContent = "ተዘግቷል";
+    if (input2) input2.disabled = true;
     if (status2) status2.textContent = "አማራጭ 1 ስለተጠናቀቀ ይህ ተዘግቷል።";
   } else if (state.exclusiveAppCompleted === "app2") {
     open1.disabled = true;
     claim1.disabled = true;
     claim1.textContent = "ተዘግቷል";
+    if (input1) input1.disabled = true;
     if (status1) status1.textContent = "አማራጭ 2 ስለተጠናቀቀ ይህ ተዘግቷል።";
 
     open2.disabled = true;
     claim2.disabled = true;
     claim2.textContent = "ተጠናቋል ✓";
+    if (input2) input2.disabled = true;
     if (status2) status2.textContent = "ቬሪፋይ ተደርጓል — +10.00 HBC ተሰጥቷል።";
   } else {
     open1.disabled = false;
     open2.disabled = false;
+    if (input1) input1.disabled = false;
+    if (input2) input2.disabled = false;
     if (!appTracker.app1.verifiedReady) claim1.disabled = true;
     if (!appTracker.app2.verifiedReady) claim2.disabled = true;
   }
