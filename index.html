@@ -41,7 +41,7 @@
 
     <!-- Main Tab Views -->
     <main class="main-content">
-      <!-- HOME TAB -->
+      <!-- 1. HOME TAB (Default Active) -->
       <section id="tab-home" class="tab-view active">
         <div class="card hero-balance-card">
           <div class="card-label">ጠቅላላ ቀሪ ሂሳብ (Balance)</div>
@@ -63,101 +63,6 @@
         </div>
 
         <div class="card">
-          <h2 class="section-title">ፈጣን መመሪያ</h2>
-          <ul class="info-list">
-            <li>ታስኮችን በመስራት እና ጓደኞችን በመጋበዝ HBC ይሰብስቡ።</li>
-            <li>ቲክቶክ አካውንት ፎሎ በማድረግ <strong>+2 HBC</strong> ያግኙ።</li>
-            <li>ማስታወቂያ በማየት በየ10 ሰከንዱ ሽልማት ይሰብስቡ።</li>
-          </ul>
-        </div>
-      </section>
-
-      <!-- TASKS TAB -->
-      <section id="tab-tasks" class="tab-view">
-        <div class="card">
-          <h2 class="section-title">የማህበራዊ ሚዲያ ታስክ</h2>
-          <div class="task-item">
-            <div class="task-info">
-              <h3>TikTok ፎሎ ያድርጉ (@mrabdu.ai)</h3>
-              <p>የቲክቶክ አካውንቱን ፎሎ አድርገው ሲመለሱ ሽልማት ይቀበሉ።</p>
-              <span class="reward-badge">+2.00 HBC</span>
-            </div>
-            <div class="task-actions">
-              <a
-                href="https://www.tiktok.com/@mrabdu.ai"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="btn btn-secondary"
-                id="tiktokOpenBtn"
-              >
-                TikTok ክፈት
-              </a>
-              <button type="button" class="btn btn-primary" id="tiktokClaimBtn">
-                ቬሪፋይ &amp; ተቀበል
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <div class="card">
-          <h2 class="section-title">የማስታወቂያ ታስክ (Direct Link)</h2>
-          <p class="helper-text mb-12">
-            ከታች ያለውን በተን ተጭነው ማስታወቂያውን ይክፈቱ እና <strong>10 ሰከንድ</strong> ቆይተው ሲመለሱ ሽልማት ያግኙ።
-          </p>
-          <div class="task-item">
-            <div class="task-info">
-              <h3>ማስታወቂያ ይመልከቱ (10s)</h3>
-              <p id="adTimerStatus">ዝግጁ — ለመጀመር "ማስታወቂያ ክፈት" ይጫኑ</p>
-              <span class="reward-badge">+0.20 HBC</span>
-            </div>
-            <div class="task-actions">
-              <button type="button" class="btn btn-secondary" id="openAdLinkBtn">
-                ማስታወቂያ ክፈት
-              </button>
-              <button type="button" class="btn btn-primary" id="claimAdRewardBtn" disabled>
-                ሽልማት ተቀበል
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <div class="card">
-          <h2 class="section-title">ልዩ የአፕሊኬሽን ታስኮች (Exclusive)</h2>
-          <p class="helper-text mb-12">
-            ከሁለቱ አንዱን አፕሊኬሽን ብቻ መስራት ይችላሉ — አንዱን ከጨረሱ ሌላኛው ይዘጋል።
-          </p>
-
-          <div class="task-item" id="appTaskCard1">
-            <div class="task-info">
-              <h3>አማራጭ 1፦ አፕሊኬሽን ያውርዱና ይሞክሩ</h3>
-              <p>ሊንኩን ከፍተው አፕሊኬሽኑን ካወረዱ በኋላ ያረጋግጡ።</p>
-              <span class="reward-badge">+10.00 HBC</span>
-            </div>
-            <div class="task-actions">
-              <button type="button" class="btn btn-primary" id="completeAppTask1Btn">
-                አጠናቅቄያለሁ
-              </button>
-            </div>
-          </div>
-
-          <div class="task-item mt-12" id="appTaskCard2">
-            <div class="task-info">
-              <h3>አማራጭ 2፦ ሁለተኛ አፕሊኬሽን ይሞክሩ</h3>
-              <p>ሊንኩን ከፍተው አፕሊኬሽኑን ካወረዱ በኋላ ያረጋግጡ።</p>
-              <span class="reward-badge">+10.00 HBC</span>
-            </div>
-            <div class="task-actions">
-              <button type="button" class="btn btn-primary" id="completeAppTask2Btn">
-                አጠናቅቄያለሁ
-              </button>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- REFERRALS TAB -->
-      <section id="tab-referrals" class="tab-view">
-        <div class="card">
           <h2 class="section-title">ጓደኞችን ይጋብዙ</h2>
           <p class="helper-text mb-12">
             የግብዣ ሊንክዎን ለጓደኞችዎ ያጋሩ እና በእያንዳንዱ ጥሪ <strong>+1.00 HBC</strong> ያግኙ።
@@ -173,16 +78,9 @@
               Share
             </button>
           </div>
+          <p class="helper-text mt-12">ጠቅላላ የተጋበዙ ተጠቃሚዎች፦ <strong id="referralCountText">0</strong></p>
         </div>
 
-        <div class="card">
-          <h2 class="section-title">የግብዣ ቆጠራ</h2>
-          <p class="helper-text">ጠቅላላ የተጋበዙ ተጠቃሚዎች፦ <strong id="referralCountText">0</strong></p>
-        </div>
-      </section>
-
-      <!-- WALLET / WITHDRAW TAB -->
-      <section id="tab-wallet" class="tab-view">
         <div class="card">
           <h2 class="section-title">ገንዘብ ማውጫ (Withdraw)</h2>
           <form id="withdrawForm" class="stack-form">
@@ -217,10 +115,101 @@
         </div>
       </section>
 
-      <!-- PROFILE TAB -->
+      <!-- 2. TASKS TAB -->
+      <section id="tab-tasks" class="tab-view">
+        <div class="card">
+          <h2 class="section-title">የማህበራዊ ሚዲያ ታስክ</h2>
+          <div class="task-item">
+            <div class="task-info">
+              <h3>TikTok ፎሎ ያድርጉ (@mrabdu.ai)</h3>
+              <p id="tiktokTaskStatus">
+                መጀመሪያ "TikTok ክፈት" ይጫኑ፤ ፎሎ አድርገው ቢያንስ 8 ሰከንድ ቆይተው ሲመለሱ ያረጋግጡ።
+              </p>
+              <span class="reward-badge">+2.00 HBC</span>
+            </div>
+            <div class="task-actions">
+              <a
+                href="https://www.tiktok.com/@mrabdu.ai"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="btn btn-secondary"
+                id="tiktokOpenBtn"
+              >
+                TikTok ክፈት
+              </a>
+              <button type="button" class="btn btn-primary" id="tiktokClaimBtn" disabled>
+                ቬሪፋይ &amp; ተቀበል
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2 class="section-title">የማስታወቂያ ታስክ (Direct Link)</h2>
+          <p class="helper-text mb-12">
+            ከታች ያለውን በተን ተጭነው ማስታወቂያውን ይክፈቱ እና <strong>10 ሰከንድ</strong> ቆይተው ሲመለሱ ሽልማት ያግኙ።
+          </p>
+          <div class="task-item">
+            <div class="task-info">
+              <h3>ማስታወቂያ ይመልከቱ (10s)</h3>
+              <p id="adTimerStatus">ዝግጁ — ለመጀመር "ማስታወቂያ ክፈት" ይጫኑ</p>
+              <span class="reward-badge">+0.20 HBC</span>
+            </div>
+            <div class="task-actions">
+              <button type="button" class="btn btn-secondary" id="openAdLinkBtn">
+                ማስታወቂያ ክፈት
+              </button>
+              <button type="button" class="btn btn-primary" id="claimAdRewardBtn" disabled>
+                ሽልማት ተቀበል
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2 class="section-title">ልዩ የአፕሊኬሽን ታስኮች (Exclusive)</h2>
+          <p class="helper-text mb-12">
+            ከሁለቱ አንዱን ብቻ ይስሩ — መጀመሪያ <strong>"አፕ ክፈት"</strong> ብለው ቢያንስ <strong>12 ሰከንድ</strong> ቆይተው ሲመለሱ <strong>"ቬሪፋይ አድርግ"</strong> ይጫኑ።
+          </p>
+
+          <div class="task-item" id="appTaskCard1">
+            <div class="task-info">
+              <h3>አማራጭ 1፦ አፕሊኬሽን ያውርዱና ይሞክሩ</h3>
+              <p id="appTask1Status">ሊንኩን ከፍተው 12 ሰከንድ ከቆዩ በኋላ ቬሪፋይ ያድርጉ።</p>
+              <span class="reward-badge">+10.00 HBC</span>
+            </div>
+            <div class="task-actions">
+              <button type="button" class="btn btn-secondary" id="openAppTask1Btn">
+                አፕ 1 ክፈት
+              </button>
+              <button type="button" class="btn btn-primary" id="completeAppTask1Btn" disabled>
+                ቬሪፋይ አድርግ
+              </button>
+            </div>
+          </div>
+
+          <div class="task-item mt-12" id="appTaskCard2">
+            <div class="task-info">
+              <h3>አማራጭ 2፦ ሁለተኛ አፕሊኬሽን ይሞክሩ</h3>
+              <p id="appTask2Status">ሊንኩን ከፍተው 12 ሰከንድ ከቆዩ በኋላ ቬሪፋይ ያድርጉ።</p>
+              <span class="reward-badge">+10.00 HBC</span>
+            </div>
+            <div class="task-actions">
+              <button type="button" class="btn btn-secondary" id="openAppTask2Btn">
+                አፕ 2 ክፈት
+              </button>
+              <button type="button" class="btn btn-primary" id="completeAppTask2Btn" disabled>
+                ቬሪፋይ አድርግ
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. PROFILE TAB -->
       <section id="tab-profile" class="tab-view">
         <div class="card">
-          <h2 class="section-title">የተጠቃሚ መገለጫ</h2>
+          <h2 class="section-title">ፕሮፋይል</h2>
           <div class="profile-row">
             <span>User ID:</span>
             <strong id="profileUserId" class="secret-tap-target" title="5 ጊዜ ይንኩ">HBC-1001</strong>
@@ -249,13 +238,20 @@
       </section>
     </main>
 
-    <!-- Bottom Navigation -->
+    <!-- Bottom Navigation (3 Items Only: ሆም, ታስክ, ፕሮፋይል) -->
     <nav class="bottom-nav" aria-label="Main Navigation">
-      <button type="button" class="nav-btn active" data-tab="tab-home">መነሻ</button>
-      <button type="button" class="nav-btn" data-tab="tab-tasks">ታስኮች</button>
-      <button type="button" class="nav-btn" data-tab="tab-referrals">ጥሪ</button>
-      <button type="button" class="nav-btn" data-tab="tab-wallet">ዋሌት</button>
-      <button type="button" class="nav-btn" data-tab="tab-profile">መገለጫ.</button>
+      <button type="button" class="nav-btn active" data-tab="tab-home">
+        <span class="nav-icon" aria-hidden="true">🏠</span>
+        <span class="nav-label">ሆም</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="tab-tasks">
+        <span class="nav-icon" aria-hidden="true">⚡</span>
+        <span class="nav-label">ታስክ</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="tab-profile">
+        <span class="nav-icon" aria-hidden="true">👤</span>
+        <span class="nav-label">ፕሮፋይል</span>
+      </button>
     </nav>
   </div>
 
