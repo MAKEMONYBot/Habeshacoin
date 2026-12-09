@@ -83,7 +83,28 @@ html, body { background: radial-gradient(circle at top, #131d33 0%, var(--bg) 65
 .owner-card { border-color: rgba(59, 130, 246, 0.45); background: linear-gradient(160deg, #16233b, #0d1424); }
 .owner-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
 
-/* Phone Home / Back style 3-button dock */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(4, 7, 13, 0.78);
+  backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 55;
+}
+
+.modal-box {
+  width: 100%;
+  max-width: 340px;
+  background: linear-gradient(160deg, var(--card-2), var(--card));
+  border: 1px solid rgba(251, 191, 36, 0.35);
+  border-radius: 18px;
+  padding: 18px;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.6);
+}
+
 .bottom-nav {
   position: fixed;
   bottom: 0;
