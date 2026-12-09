@@ -28,7 +28,7 @@ html, body { background: radial-gradient(circle at top, #131d33 0%, var(--bg) 65
 .brand-wrap { display: flex; align-items: center; gap: 10px; }
 .logo-circle { width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: 0.8rem; color: #111827; background: linear-gradient(135deg, var(--gold-b), #d97706); }
 .app-title { font-size: 1rem; font-weight: 700; }
-.app-subtitle { font-size: 0.74rem; color: var(--muted); }
+.app-subtitle { font-size: 0.74rem; color: var(--gold-b); font-weight: 600; }
 .balance-pill { display: flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 999px; background: rgba(245, 158, 11, 0.14); border: 1px solid rgba(245, 158, 11, 0.35); color: var(--gold-b); font-weight: 700; font-size: 0.82rem; white-space: nowrap; }
 
 .ad-banner-wrapper { padding: 10px 16px 2px; display: flex; justify-content: center; }
@@ -42,7 +42,8 @@ html, body { background: radial-gradient(circle at top, #131d33 0%, var(--bg) 65
 .card { background: linear-gradient(160deg, var(--card-2), var(--card)); border: 1px solid var(--border); border-radius: 18px; padding: 16px; margin-bottom: 14px; box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35); }
 .hero-balance-card { background: radial-gradient(circle at top right, rgba(245, 158, 11, 0.2), transparent 55%), linear-gradient(160deg, #1b2842, #0f172a); border-color: rgba(245, 158, 11, 0.28); }
 .card-label { font-size: 0.82rem; color: var(--muted); }
-.hero-balance-amount { font-size: 2rem; font-weight: 800; color: var(--gold-b); margin: 6px 0 14px; }
+.hero-balance-amount { font-size: 2rem; font-weight: 800; color: var(--gold-b); margin: 6px 0 6px; }
+.birr-box { display: inline-block; padding: 6px 10px; border-radius: 10px; background: rgba(16, 185, 129, 0.14); border: 1px solid rgba(16, 185, 129, 0.35); color: #6ee7b7; font-size: 0.82rem; font-weight: 700; }
 .hero-stats-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .mini-stat { background: rgba(8, 12, 20, 0.55); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; display: flex; flex-direction: column; gap: 3px; }
 .mini-stat-label { font-size: 0.74rem; color: var(--muted); }
